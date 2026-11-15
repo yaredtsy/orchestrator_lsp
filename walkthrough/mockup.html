@@ -52,8 +52,23 @@ body.narrowW #app { grid-template-columns: 48px 300px 560px; }
 #panels { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .panel { display: flex; flex-direction: column; min-height: 90px; border-top: 1px solid var(--border); position: relative; outline: 0; }
 .panel.active::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--focus); z-index: 2; }
-#pMain { flex: 0 0 33%; } #pTour { flex: 1 1 0; }
-body.noTour #pTour { display: none; } body.noTour #pMain { flex: 1; }
+#pMain { flex: 0 0 38%; } #pTours { flex: 1 1 0; } #pTours.folded { flex: 0 0 auto; min-height: 0; }
+.panel-head .cnt { color: var(--dim); text-transform: none; } .panel-head .pdot { width: 6px; height: 6px; border-radius: 50%; background: var(--focus); animation: pulse 1.2s infinite; }
+.panel-head .ib { width: 20px; height: 20px; } .panel-head .ib .codicon { font-size: 14px; }
+.rhead { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 6px; font-size: 12px; flex: none; border-bottom: 1px solid var(--border); }
+.rhead .back { color: var(--blue); cursor: pointer; display: flex; align-items: center; gap: 2px; padding: 0 4px; border-radius: 3px; } .rhead .back:hover { background: var(--hover); }
+.rhead .nm { font-weight: 700; } .rhead .n { color: var(--dim); margin-left: auto; } .rhead .codicon { font-size: 12px; }
+.views { display: flex; gap: 4px; padding: 4px 8px; flex: none; } .vbtn { height: 20px; padding: 0 8px; border: 1px solid var(--widget-border); border-radius: 10px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; } .vbtn.on { background: var(--btn2); border-color: transparent; font-weight: 600; } .vbtn[disabled] { opacity: .45; cursor: default; }
+.trow { height: 40px; padding: 3px 8px 3px 10px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; position: relative; flex: none; } .trow:hover { background: var(--hover); } .trow.fo { outline: 1px solid var(--focus); outline-offset: -1px; }
+.trow.open { background: var(--sel-inactive); } .trow.open::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--focus); } .trow.open .l1 .nm { font-weight: 700; }
+.trow .l1 { display: flex; align-items: center; gap: 5px; height: 18px; } .trow .l1 .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .trow .st { margin-left: auto; color: var(--dim); font-size: 12px; white-space: nowrap; padding-left: 8px; }
+.trow .st.live { color: var(--fg); } .trow .l2 { color: var(--dim); font-size: 12px; padding-left: 21px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 17px; line-height: 17px; }
+.trow .acts { display: none; position: absolute; right: 6px; top: 3px; } .trow:hover .acts { display: flex; } .trow:hover .st { visibility: hidden; }
+.trow.del { cursor: default; color: var(--dim); flex-direction: row; align-items: center; gap: 6px; font-size: 12px; } .trow.del:hover { background: none; } .trow.del a { color: var(--blue); cursor: pointer; }
+.tmsg { padding: 14px 16px; color: var(--dim); text-align: center; font-size: 12px; line-height: 1.5; } .tmsg .btn { margin: 8px 3px 0; } .tmsg code { font-family: "SF Mono", Menlo, monospace; }
+.row .tn { color: var(--blue); margin-left: 8px; font-size: 12px; flex: none; cursor: pointer; } .row .tn:hover { text-decoration: underline; }
+.row.sel { background: var(--sel-inactive); } #pMain.active .row.sel { background: var(--sel-active); color: #fff; } #pMain.active .row.sel .desc { color: #ffffffb0; }
+.tc .tn { color: var(--blue); cursor: pointer; } .tc .tn:hover { text-decoration: underline; } .tc.sel { outline: 2px solid var(--focus); outline-offset: -1px; }
 .sash { position: absolute; left: 0; right: 0; top: -3px; height: 4px; cursor: row-resize; z-index: 3; } .sash:hover { transition: background-color .1s .3s; background: var(--focus); }
 .panel-head { height: 22px; display: flex; align-items: center; padding: 0 6px 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; background: #ffffff08; flex: none; gap: 6px; cursor: pointer; }
 .panel.active .panel-head .t { font-weight: 700; } .panel-head .n { color: var(--dim); text-transform: none; }
@@ -155,9 +170,9 @@ body.noTour #pTour { display: none; } body.noTour #pMain { flex: 1; }
 .term { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.6; padding: 20px 28px; white-space: pre-wrap; color: var(--fg); } .term .dim { color: var(--dim); } .term .btn { margin-top: 16px; font-family: inherit; }
 .toast { position: absolute; right: 16px; bottom: 16px; width: 380px; background: var(--widget); border: 1px solid var(--widget-border); box-shadow: 0 2px 10px #0006; padding: 10px 12px; font-size: 12px; z-index: 40; display: none; } .toast.on { display: block; } .toast .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
 #tip { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); background: #000d; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; z-index: 99; display: none; } #tip.on { display: block; }
-#menu { position: absolute; background: var(--widget); border: 1px solid var(--widget-border); box-shadow: 0 2px 10px #0006; z-index: 50; min-width: 190px; padding: 4px 0; display: none; font-size: 12px; } #menu.on { display: block; } #menu .it { padding: 4px 16px; cursor: pointer; display: flex; gap: 8px; } #menu .it:hover { background: var(--sel-active); color: #fff; } #menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+#menu { position: fixed; background: var(--widget); border: 1px solid var(--widget-border); box-shadow: 0 2px 10px #0006; z-index: 50; min-width: 190px; padding: 4px 0; display: none; font-size: 12px; } #menu.on { display: block; } #menu .it { padding: 4px 16px; cursor: pointer; display: flex; gap: 8px; } #menu .it:hover { background: var(--sel-active); color: #fff; } #menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
 #modal { position: fixed; inset: 0; background: #0006; z-index: 60; display: none; } #modal.on { display: flex; justify-content: center; padding-top: 80px; }
-#modal .box { width: 560px; height: fit-content; background: var(--widget); border: 1px solid var(--widget-border); box-shadow: 0 4px 18px #0008; } #modal .hd { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--dim); } #modal .it { padding: 6px 12px; cursor: pointer; display: flex; gap: 12px; } #modal .it:hover { background: var(--sel-active); color: #fff; } #modal .it .d { color: var(--dim); margin-left: auto; }
+#modal .box { width: 560px; height: fit-content; background: var(--widget); border: 1px solid var(--widget-border); box-shadow: 0 4px 18px #0008; } #modal .hd { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--dim); } #modal .it { padding: 6px 12px; cursor: pointer; cursor: pointer; display: flex; gap: 12px; } #modal .it:hover { background: var(--sel-active); color: #fff; } #modal .it .d { color: var(--dim); margin-left: auto; }
 .end { flex: 1; padding: 12px 28px; display: flex; flex-direction: column; gap: 8px; } .end h3 { margin: 0; font-size: 15px; } .end .btns { display: flex; gap: 10px; margin-top: auto; padding-bottom: 8px; }
 
 /* demo strip */
@@ -180,19 +195,11 @@ body.rm *, body.rm *::before, body.rm *::after { animation: none !important; tra
       <div class="panel active" id="pMain" data-act="toMain">
         <div class="panel-head"><span class="t">Main</span></div>
         <div class="focusbar"><i class="codicon codicon-target" style="font-size:14px"></i> minicart › app<span class="sp"></span><i class="codicon codicon-arrow-left" style="font-size:14px"></i> <i class="codicon codicon-close" style="font-size:14px"></i></div>
-        <div class="tree">
-          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">checkout.py</span><span class="desc">2 functions</span></div>
-          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">gateway.py</span><span class="desc">1 function</span></div>
-          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">inventory.py</span><span class="desc">3 functions</span></div>
-          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">orders.py</span><span class="desc">1 class · 2 functions</span></div>
-          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">payments.py</span><span class="desc">2 functions</span></div>
-        </div>
+        <div class="tree" id="mainTree"></div>
       </div>
-      <div class="panel" id="pTour" data-act="toTour" tabindex="0">
+      <div class="panel" id="pTours" data-act="toTour" tabindex="0">
         <div class="sash" id="sash"></div>
-        <div class="panel-head"><i class="codicon codicon-play" style="font-size:12px"></i><span class="t">Tour</span><span class="n" id="thName"></span><span class="sp"></span><span class="n" id="thPos"></span><span class="ib" data-act="closeTour" title="Close Tour"><i class="codicon codicon-close" style="font-size:14px"></i></span></div>
-        <div class="tree" id="routeList"></div>
-        <div class="tfoot" id="tfoot"></div>
+        <div id="toursIn" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
       </div>
     </div>
   </div>
@@ -229,15 +236,12 @@ body.rm *, body.rm *::before, body.rm *::after { animation: none !important; tra
   <div class="g"><b>Reduce motion</b><button data-s="rm" id="bRm">off</button></div>
 </div>
 <div id="tip"></div>
-<div id="modal"><div class="box"><div class="hd">Open Tour</div>
-  <div class="it" data-act="openTourN"><span>checkout_order</span><span class="d">10 stops · today · you are on stop <span id="mStop">1</span></span></div>
-  <div class="it"><span>app/</span><span class="d">9 stops · yesterday · finished</span></div>
-  <div class="it"><span>reserve_stock</span><span class="d">3 stops · 12 Nov · the code changed since</span></div></div></div>
+<div id="modal"><div class="box"><div class="hd">Open Tour</div><div id="modalList"></div></div></div>
 
 <script>
 "use strict";
 const FILES = {"app/checkout.py": ["\"\"\"FileID: da94c0ec-bba5-407b-8ef9-48de20405791\"\"\"", "from vn_logger import context_logger, logger_core", "", "from app.inventory import check_stock, release_stock, reserve_stock", "from app.models import OrderRequest", "from app.orders import CompletedOrder, create_order", "from app.payments import charge_payment", "", "", "@context_logger('859e6adb-30a8-48eb-ae59-0976b9b9d25a')", "def checkout_order(order: OrderRequest) -> CompletedOrder:", "    \"\"\"ID: 859e6adb-30a8-48eb-ae59-0976b9b9d25a\"\"\"", "    if not check_stock(order.sku, order.quantity):", "        raise ValueError(f\"Out of stock: {order.sku}\")", "", "    reserve_stock(order.sku, order.quantity)", "", "    try:", "        transaction_id = charge_payment(order)", "    except TimeoutError:", "        cancel_checkout(order)", "        raise", "", "    return create_order(order, transaction_id)", "", "", "@context_logger('160580fd-4a9d-4dd0-882a-b494388e2894')", "def cancel_checkout(order: OrderRequest) -> None:", "    \"\"\"ID: 160580fd-4a9d-4dd0-882a-b494388e2894\"\"\"", "    release_stock(order.sku, order.quantity)"], "app/inventory.py": ["\"\"\"FileID: fd425a3e-9aa9-4bb3-82f8-66ff7dc8a280\"\"\"", "from vn_logger import context_logger, logger_core", "", "LOW_STOCK_THRESHOLD = 2", "", "_STOCK = {", "    \"DOCK-01\": 3,", "}", "", "", "@context_logger('b47e48c0-a645-441a-be45-32751c682a94')", "def check_stock(sku: str, quantity: int) -> bool:", "    \"\"\"ID: b47e48c0-a645-441a-be45-32751c682a94\"\"\"", "    available = _STOCK.get(sku, 0)", "    return available >= quantity", "", "", "@context_logger('8a9cc864-99c6-4f9f-ae62-96c969bd2e34')", "def reserve_stock(sku: str, quantity: int) -> None:", "    \"\"\"ID: 8a9cc864-99c6-4f9f-ae62-96c969bd2e34\"\"\"", "    if not check_stock(sku, quantity):", "        raise ValueError(f\"Not enough stock for {sku}\")", "", "    _STOCK[sku] -= quantity", "    remaining = _STOCK[sku]", "", "    if remaining <= LOW_STOCK_THRESHOLD:", "        logger_core.logger.warning(f\"Only {remaining} unit(s) remaining for {sku}\")", "", "", "@context_logger('bb848a8d-9658-4096-8efd-6b9cb749bb4a')", "def release_stock(sku: str, quantity: int) -> None:", "    \"\"\"ID: bb848a8d-9658-4096-8efd-6b9cb749bb4a\"\"\"", "    _STOCK[sku] = _STOCK.get(sku, 0) + quantity"], "app/payments.py": ["\"\"\"FileID: 22030937-af9b-47ef-9c67-4ca21bf605d9\"\"\"", "from vn_logger import context_logger", "", "from app.gateway import send_charge", "", "@context_logger('b3e1bc9f-388c-48fc-b8db-6607df51ad58')", "def retry_charge(order, max_attempts=2):", "    \"\"\"ID: 7a4e1aac-0b78-4f2c-b532-dc4dfef80dee\"\"\"", "    for attempt in range(max_attempts):", "        try:", "            return send_charge(", "                order.total,", "                order.order_id", "            )", "        except TimeoutError:", "            if attempt == max_attempts - 1:", "                raise", "", "@context_logger('b3e1bc9f-388c-48fc-b8db-6607df51ad58')", "def charge_payment(order):", "    \"\"\"ID: b3e1bc9f-388c-48fc-b8db-6607df51ad58\"\"\"", "  ", "    return retry_charge(order)"], "app/orders.py": ["\"\"\"FileID: 9a1d2f0c-f274-409c-bf93-87eb2de3688c\"\"\"", "from dataclasses import dataclass", "", "from vn_logger import context_logger", "", "from app.models import OrderRequest", "", "_ORDERS: dict[str, \"CompletedOrder\"] = {}", "", "", "@dataclass", "class CompletedOrder:", "    \"\"\"ID: 9c135a57-76e1-4451-b661-8ce37c051c85\"\"\"", "    order_id: str", "    sku: str", "    quantity: int", "    total: float", "    customer: str", "    transaction_id: str", "", "", "@context_logger('6932df08-3fee-42eb-bf1f-f9192f62f0d2')", "def create_order(order: OrderRequest, transaction_id: str) -> CompletedOrder:", "    \"\"\"ID: 6932df08-3fee-42eb-bf1f-f9192f62f0d2\"\"\"", "    completed = CompletedOrder(", "        order_id=order.order_id,", "        sku=order.sku,", "        quantity=order.quantity,", "        total=order.total,", "        customer=order.customer,", "        transaction_id=transaction_id,", "    )", "    _ORDERS[order.order_id] = completed", "    return completed", "", "", "def hello():", "    \"\"\"ID: 6f0fb0b8-580a-485b-97bb-541407c0d80b\"\"\"", "    pass", "# hello"]};
-const STOPS = [
+const FIX = [
   { name:"checkout_order", kind:"function", level:0, parent:null, mode:"full", file:"app/checkout.py", s:11, e:24, via:null, col:0, row:0,
     intro:"checkout_order turns an order request into a completed order: it holds the stock, takes the money, and records the sale, in that order.",
     blocks:[ {s:11,e:16,focus:"Check the stock, then hold it",text:"Nothing is charged until the items are set aside. `check_stock` only looks; `reserve_stock` takes the units out of the count, so a second buyer cannot get them while this payment runs."},
@@ -268,37 +272,61 @@ const STOPS = [
     intro:"CompletedOrder is a class in app/orders.py.",
     blocks:[ {s:12,e:15,focus:"Lines 12 to 15",text:""}, {s:16,e:19,focus:"Lines 16 to 19",text:""} ] },
 ];
-const N = STOPS.length, TOTAL_STEPS = 20, ROOT = "checkout_order";
-const base = f => f.split("/").pop();
+let STOPS = FIX, N = 10, TOTAL_STEPS = 20, ROOT = "checkout_order", CUR = null;
+const base = f => f.split("/").filter(Boolean).pop();
 const nSteps = i => STOPS[i].blocks.length ? 1 + STOPS[i].blocks.length : 1;
 const stepTitle = (i, j) => j === 0 && STOPS[i].blocks.length ? "what it is for" : (STOPS[i].blocks[j - (STOPS[i].blocks.length ? 1 : 0)] || {}).focus || "what it is for";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const ic = n => `<i class="codicon codicon-${n}"></i>`;
-const kindIc = k => k === "class" ? `<span class="k-class">${ic("symbol-class")}</span>` : `<span class="k-function">${ic("symbol-method")}</span>`;
+const kindIc = k => k === "class" ? `<span class="k-class">${ic("symbol-class")}</span>` : k === "file" ? `<span class="k-file">${ic("file")}</span>` : k === "folder" ? `<span class="k-folder">${ic("folder")}</span>` : `<span class="k-function">${ic("symbol-method")}</span>`;
 const md = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 const fresh = () => ({ place: { at: "cover" }, seen: new Set(), back: [], written: new Set(), writing: 0, agent: "writing", silent: false, rowFocus: 0 });
-const S = Object.assign(fresh(), { ctx: "tour", tourOpen: true, changed: false, folded: false, userH: null, textW: null, narrow: false, minimap: false, docs: false,
-  pre: null, speed: 4000, light: false, rm: false, hl: null, cam: { tour: null, main: null }, overCode: false });
+function layout(st) { let mx = 0; const first = new Set(); st.forEach(s => { s.col = s.level; if (s.parent == null) s.row = 0; else if (!first.has(s.parent)) { first.add(s.parent); s.row = st[s.parent].row; } else s.row = ++mx; }); }
+const allSet = n => new Set([...Array(n).keys()]);
+function mkRec(o) {
+  const r = Object.assign({ cam: null, changed: false, opened: false, query: null, commit: "f4d6e15" }, fresh(), { writing: null, agent: "complete" }, o);
+  r.stops.forEach(s => { if (!s.key) s.key = (s.kind === "file" || s.kind === "folder") ? s.name : base(s.file) + "::" + s.name; });
+  layout(r.stops); r.n = r.stops.length; if (!o.written) r.written = allSet(r.n); return r;
+}
+const stubs = defs => defs.map(([name, kind, level, parent, file]) => ({ name, kind, level, parent, mode: "full", file, s: 1, e: 1, via: null, intro: "No text in the mockup: only the first tour can be read.", blocks: [] }));
+const F = ["api.py", "checkout.py", "gateway.py", "inventory.py", "models.py", "orders.py", "payments.py", "__init__.py"];
+const T1 = mkRec({ id: 1, stops: FIX, root: "checkout_order", desc: "checkout_order, what it calls, and what those call", started: "today 18:40", opened: true, written: new Set(), writing: 0, agent: "writing" });
+const T2 = mkRec({ id: 2, root: "checkout_order", desc: "checkout_order and what it calls", started: "today 11:05", query: "what happens when the payment times out", opened: true,
+  stops: stubs([["checkout_order", "function", 0, null, "app/checkout.py"], ["check_stock", "function", 1, 0, "app/inventory.py"], ["reserve_stock", "function", 1, 0, "app/inventory.py"], ["charge_payment", "function", 1, 0, "app/payments.py"], ["cancel_checkout", "function", 1, 0, "app/checkout.py"], ["create_order", "function", 1, 0, "app/orders.py"]]) });
+const T3 = mkRec({ id: 3, root: "app/", desc: "app/ and its files", started: "yesterday", opened: true, stops: stubs([["app/", "folder", 0, null, "app/"], ...F.map(f => [f, "file", 1, 0, "app/" + f])]) });
+const T4 = mkRec({ id: 4, root: "reserve_stock", desc: "reserve_stock, only it", started: "12 Nov", opened: true, stops: stubs([["reserve_stock", "function", 0, null, "app/inventory.py"]]) });
+const T5 = mkRec({ id: 5, root: "checkout", desc: "checkout and what it calls", started: "10 Nov", stops: stubs([["checkout", "function", 0, null, "app/api.py"], ["checkout_order", "function", 1, 0, "app/checkout.py"]]) });
+T2.seen = allSet(6); T3.seen = new Set([0, 1, 2]); T3.place = { at: "step", stop: 3, step: 0 }; T4.stops[0].changed = true;
+const TOURS = [T1, T2, T3, T4, T5];
+function setCur(r) { CUR = r; STOPS = r.stops; N = r.n; ROOT = r.root; TOTAL_STEPS = STOPS.reduce((a, _, i) => a + nSteps(i), 0); }
+setCur(T1);
+function onT1(fn) { const p = CUR; setCur(T1); try { fn(); } finally { setCur(p); } }
+const S = { ctx: "tour", tourOpen: true, folded: false, userH: null, textW: null, narrow: false, minimap: false, docs: false,
+  pre: null, speed: 4000, light: false, rm: false, hl: null, cam: { main: null }, overCode: false,
+  sel: "inventory.py::reserve_stock", view: "all", toursFolded: false, showList: false, listFocus: 0, pend: null, pendT: null };
+["place", "seen", "back", "written", "writing", "agent", "silent", "rowFocus", "changed"].forEach(k => Object.defineProperty(S, k, { get() { return CUR[k]; }, set(v) { CUR[k] = v; } }));
+Object.defineProperty(S.cam, "tour", { get() { return CUR.cam; }, set(v) { CUR.cam = v; }, enumerable: true });
 
 /* ---------- derived ---------- */
 const here = i => S.place.at === "step" && S.place.stop === i;
 const isWritten = i => S.written.has(i);
 const agentLive = () => S.agent === "writing" || S.agent === "stopping";
+const isChanged = i => CUR.id === 1 ? (i === 2 && CUR.changed) : !!STOPS[i].changed;
 function mark(i) { if (here(i)) return isWritten(i) ? "●" : "◌"; if (S.seen.has(i)) return "✓"; return isWritten(i) ? "○" : "◌"; }
 function rword(i, long) {
   if (S.writing === i && (S.agent === "writing" || S.agent === "stopping")) return "writing…";
   if (STOPS[i].degraded && isWritten(i)) return long ? "fallback" : "⚠ fallback";
-  if (i === 2 && S.changed && isWritten(i)) return "changed";
+  if (isChanged(i) && isWritten(i)) return "changed";
   if (STOPS[i].first != null && isWritten(i)) return long ? `⇢ explained at ${STOPS[i].first + 1}` : `⇢ ${STOPS[i].first + 1}`;
   return "";
 }
 const curStop = () => S.place.at === "step" ? S.place.stop : null;
 const chain = i => { const c = []; for (let k = i; k != null; k = STOPS[k].parent) c.unshift(k); return c; };
-const lines = i => { const s = STOPS[i], f = FILES[s.file]; const out = []; for (let L = s.s; L <= s.e; L++) out.push([L, f[L - 1]]); return out; };
+const lines = i => { const s = STOPS[i], f = FILES[s.file]; const out = []; if (!f || CUR.id !== 1) return out; for (let L = s.s; L <= s.e; L++) out.push([L, f[L - 1]]); return out; };
 function stepForLine(i, L) { const b = STOPS[i].blocks; for (let k = 0; k < b.length; k++) if (L >= b[k].s && L <= b[k].e) return k + 1; return 0; }
-function shownLine(i, L, txt) { return (i === 2 && S.changed && L === 22) ? '        raise ValueError(f"Insufficient stock for {sku}")' : txt; }
+function shownLine(i, L, txt) { return (CUR.id === 1 && i === 2 && CUR.changed && L === 22) ? '        raise ValueError(f"Insufficient stock for {sku}")' : txt; }
 
 /* ---------- navigation ---------- */
 function nextPlace(p) {
@@ -329,8 +357,8 @@ const prev = () => go(prevPlace(S.place), false);
 const nextStop = d => { const i = curStop(); if (i == null) { if (S.place.at === "cover" && d > 0) go({ at: "step", stop: 0, step: 0 }, false); return; } const t = i + d; if (t >= 0 && t < N) go({ at: "step", stop: t, step: 0 }, false); };
 const jumpStop = (i, j) => go({ at: "step", stop: i, step: j || 0 }, true);
 function backBtn() { if (!S.back.length) return; const p = S.back.pop(); go(p, false); }
-function exitTour() { S.ctx = "main"; S.tourOpen = false; render(); }
-function toTour() { if (!S.tourOpen) S.tourOpen = true; S.ctx = "tour"; render(); applyCam(); }
+function exitTour() { S.ctx = "main"; S.tourOpen = false; S.showList = false; render(); if (!S.cam.main) cameraFit(false); else applyCam(); }
+function toTour() { if (!S.tourOpen) return; S.ctx = "tour"; render(); applyCam(); }
 function toMain() { if (S.ctx === "main") return; S.ctx = "main"; render(); if (!S.cam.main) cameraFit(false); else applyCam(); }
 function tip(t) { const e = $("#tip"); e.textContent = t; e.classList.add("on"); clearTimeout(tip.t); tip.t = setTimeout(() => e.classList.remove("on"), 2600); }
 const goCode = () => { const i = curStop(); if (i == null) return; const s = STOPS[i]; const p = S.place; const L = p.step > 0 || !s.blocks.length ? (s.blocks[p.step - 1] || s).s : s.s; tip(`↗ opens ${s.file} at line ${L} in an editor tab beside the canvas (not in the mockup)`); };
@@ -338,18 +366,21 @@ const goCode = () => { const i = curStop(); if (i == null) return; const s = STO
 /* ---------- fake agent ---------- */
 let clock = null, silentT = null;
 function tick() {
-  if (!agentLive()) return;
-  if (S.writing != null) { S.written.add(S.writing); S.writing = S.writing + 1 < N ? S.writing + 1 : null; }
-  if (S.agent === "stopping") { S.agent = "stopped"; S.writing = null; } else if (S.writing == null) S.agent = "complete";
+  onT1(() => {
+    if (!agentLive()) return;
+    if (S.writing != null) { S.written.add(S.writing); S.writing = S.writing + 1 < N ? S.writing + 1 : null; }
+    if (S.agent === "stopping") { S.agent = "stopped"; S.writing = null; } else if (S.writing == null) S.agent = "complete";
+  });
   clockSet(); render();
 }
 function clockSet() {
   clearInterval(clock); clock = null; clearTimeout(silentT);
-  if (!agentLive()) return;
-  if (S.silent) { silentT = setTimeout(() => { if (S.agent === "writing") { S.agent = "nonews"; render(); } }, 5000); return; }
+  if (T1.agent !== "writing" && T1.agent !== "stopping") return;
+  if (T1.silent) { silentT = setTimeout(() => { if (T1.agent === "writing") { T1.agent = "nonews"; render(); } }, 5000); return; }
   clock = setInterval(tick, S.speed);
 }
-function stopAgent() { if (S.agent === "writing" || S.agent === "nonews") { S.agent = "stopping"; if (!S.silent) clockSet(); else { S.silent = false; syncStrip(); clockSet(); } render(); } }
+function stopAgent() { onT1(() => stopAgent0()); }
+function stopAgent0() { if (S.agent === "writing" || S.agent === "nonews") { S.agent = "stopping"; if (!S.silent) clockSet(); else { S.silent = false; syncStrip(); clockSet(); } render(); } }
 function agentLine(kind) {
   const w = S.written.size, wi = (S.writing ?? 0) + 1;
   switch (S.agent) {
@@ -382,23 +413,99 @@ function hl(line, link) {
   return out;
 }
 
-/* ---------- sidebar ---------- */
-function renderSide() {
-  document.body.classList.toggle("noTour", !S.tourOpen);
-  $("#pMain").classList.toggle("active", S.ctx === "main"); $("#pTour").classList.toggle("active", S.ctx === "tour");
-  const cs = curStop(); $("#thName").textContent = ROOT; $("#thPos").textContent = `${cs != null ? cs + 1 : S.place.at === "end" ? N : 0} of ${N}`;
-  let h = "";
+/* ---------- sidebar: MAIN and TOURS ---------- */
+const live = r => r.agent === "writing" || r.agent === "stopping";
+const vis = () => TOURS.filter(r => !r.deleted);
+const keyName = k => k ? k.split("::").pop() : "";
+function matchTour(r, key) {
+  if (!key) return null; const leaf = key.includes("::"), idx = [];
+  r.stops.forEach((s, i) => { if (leaf ? s.key === key : (s.key === key || s.key.startsWith(key + "::"))) idx.push(i); });
+  if (!idx.length) return null;
+  if (idx[0] === 0) return { text: r.stops[0].key === key ? "starts here" : "starts inside", open: null };
+  if (leaf || (idx.length === 1 && r.stops[idx[0]].key === key)) {
+    const nums = idx.map(i => i + 1), lab = nums.length === 1 ? `stop ${nums[0]}` : `stops ${nums.slice(0, -1).join(", ")} and ${nums[nums.length - 1]}`;
+    return { text: `${lab} of ${r.n}`, open: idx[0] };
+  }
+  return { text: `${idx.length} stops inside`, open: idx[0] };
+}
+const tcount = key => vis().filter(r => matchTour(r, key)).length;
+function selKey() { if (S.ctx === "tour" && S.tourOpen) return CUR.stops[curStop() ?? 0].key; return S.sel; }
+const recChanged = r => r.id === 1 ? r.changed : r.stops.some(s => s.changed);
+function recState(r) {
+  const n = r.n, w = r.written.size, wi = (r.writing ?? 0) + 1;
+  if (r.agent === "writing") return `writing ${wi}/${n}`; if (r.agent === "stopping") return "stopping"; if (r.agent === "stopped") return `stopped ${w}/${n}`; if (r.agent === "nonews") return "no news";
+  if (recChanged(r)) return "changed"; if (!r.opened) return "new"; if (r.seen.size >= n) return "finished"; if (r.place.at === "step") return `stop ${r.place.stop + 1}/${n}`; return "";
+}
+function mainRow(key, label, kind, indent, desc, chev) {
+  const n = tcount(key);
+  return `<div class="row ${S.sel === key ? "sel" : ""}" data-act="selNode" data-key="${key}" style="padding-left:${6 + indent * 14}px"><span class="chev">${chev ? ic(chev) : ""}</span><span class="ic">${kindIc(kind)}</span><span class="label">${label}</span><span class="desc">${desc}</span>${n ? `<span class="tn" data-act="showTours" data-key="${key}" title="on ${n} tour${n > 1 ? "s" : ""}: click to see them">▶ ${n}</span>` : ""}</div>`;
+}
+function renderMainPanel() {
+  $("#pMain").classList.toggle("active", S.ctx === "main");
+  $("#mainTree").innerHTML = mainRow("checkout.py", "checkout.py", "file", 0, "2 functions", "chevron-right") + mainRow("gateway.py", "gateway.py", "file", 0, "1 function", "chevron-right")
+    + mainRow("inventory.py", "inventory.py", "file", 0, "", "chevron-down")
+    + mainRow("inventory.py::check_stock", "check_stock", "function", 2, "", "") + mainRow("inventory.py::reserve_stock", "reserve_stock", "function", 2, "", "") + mainRow("inventory.py::release_stock", "release_stock", "function", 2, "", "")
+    + mainRow("orders.py", "orders.py", "file", 0, "1 class · 2 functions", "chevron-right") + mainRow("payments.py", "payments.py", "file", 0, "2 functions", "chevron-right");
+}
+function routeHTML() {
+  const cs = curStop(); let h = "";
   STOPS.forEach((s, i) => {
-    const m = mark(i), cls = [here(i) ? "here" : "", S.seen.has(i) ? "seen" : "", !isWritten(i) ? "nw" : "", S.rowFocus === i && S.ctx === "tour" && document.activeElement === $("#pTour") ? "fo" : ""].join(" ");
+    const m = mark(i), cls = [here(i) ? "here" : "", S.seen.has(i) ? "seen" : "", !isWritten(i) ? "nw" : "", S.rowFocus === i && S.ctx === "tour" && document.activeElement === $("#pTours") ? "fo" : ""].join(" ");
     h += `<div class="row ${cls}" data-act="jump" data-i="${i}" data-hl="${i}" style="padding-left:${6 + s.level * 12}px"><span class="mk">${m}</span><span class="num">${i + 1}</span><span class="ic">${kindIc(s.kind)}</span><span class="label">${s.name}</span><span class="desc">${rword(i)}</span><span class="go ib" data-act="goCode" data-i="${i}" title="Go to Code">${ic("link-external")}</span></div>`;
     if (here(i) && nSteps(i) > 1) for (let j = 0; j < nSteps(i); j++) h += `<div class="row srow ${S.place.step === j ? "cur" : ""}" data-act="jump" data-i="${i}" data-j="${j}" style="padding-left:${6 + s.level * 12 + 54}px"><span class="mk" style="width:14px">${S.place.step === j ? "▸" : ""}</span><span class="lab">${esc(stepTitle(i, j))}</span></div>`;
   });
-  $("#routeList").innerHTML = h;
+  const line = agentLine("foot");
+  const foot = line ? `<div class="tfoot"><span>${line}</span>${S.agent === "writing" ? `<button class="stopb" data-act="stopBtn">${ic("debug-stop")} Stop</button>` : ""}</div>` : S.changed || (CUR.id !== 1 && recChanged(CUR)) ? `<div class="tfoot"><span>1 stop changed since this was written</span></div>` : "";
+  return `<div class="rhead"><span class="back" data-act="showList" title="Back to the list; the tour stays open">${ic("chevron-left")}Tours</span>${ic("play")}<span class="nm">${esc(ROOT)}</span><span class="n">${cs != null ? cs + 1 : S.place.at === "end" ? N : 0} of ${N}</span><span class="ib" data-act="closeTour" title="Close Tour">${ic("close")}</span></div><div class="tree" id="routeList">${h}</div>${foot}`;
+}
+function listHTML() {
+  const key = selKey(), all = vis(), on = key ? all.filter(r => matchTour(r, key)) : [];
+  if (S.view === "onSelection" && !key) S.view = "all";
+  const shown = S.view === "all" ? all : on; let k = 0, rows = "";
+  TOURS.forEach(r => {
+    if (r === S.pend) { rows += `<div class="trow del">Deleted the tour of ${esc(r.root)}. <a data-act="undoDel">Undo</a></div>`; return; }
+    if (r.deleted || !shown.includes(r)) return;
+    const m = S.view === "onSelection" ? matchTour(r, key) : null, q = r.query ? ` · “${esc(r.query)}”` : "";
+    const l2 = m ? `${m.text}${q}` : `${r.n} stop${r.n > 1 ? "s" : ""} · ${r.started}${q}`, st = recState(r), isOpen = S.tourOpen && CUR === r;
+    const tip = `Tour of ${r.desc}. ${r.n} stops, about ${Math.max(1, Math.ceil(r.stops.reduce((a, _, i) => a + (r.id === 1 ? nStepsOf(r, i) : 1), 0) * 20 / 60))} min. Started ${r.started}, for the code at ${r.commit}.${r.opened && r.place.at === "step" ? ` You are on stop ${r.place.stop + 1}.` : ""}`;
+    rows += `<div class="trow ${isOpen ? "open" : ""} ${k === S.listFocus && document.activeElement === $("#pTours") ? "fo" : ""}" data-act="openT" data-t="${r.id}" data-at="${m && m.open != null ? m.open : ""}" title="${esc(tip)}"><div class="l1">${kindIc(r.stops[0].kind)}<span class="nm">${esc(r.root)}</span><span class="st ${/^(writing|stopping)/.test(st) ? "live" : ""}">${st}</span></div><div class="l2">${l2}</div><div class="acts"><span class="ib" data-act="${live(r) ? "stopT" : "delT"}" data-t="${r.id}" title="${live(r) ? "Stop" : "Delete"}">${ic(live(r) ? "debug-stop" : "trash")}</span></div></div>`; k++;
+  });
+  let msg = "";
+  if (!all.length && !S.pend) msg = `<div class="tmsg">No tours yet. A tour is your agent explaining a piece of the code, step by step.<br><button class="btn" data-act="ask">${key ? `Copy a Request for ${esc(keyName(key))}` : "Copy a Request"}</button></div>`;
+  else if (S.view === "onSelection" && !on.length) msg = `<div class="tmsg">No tour goes through <code>${esc(keyName(key))}</code>.<br><button class="btn" data-act="ask">Ask for One</button><button class="btn sec" data-act="view" data-v="all">Show All ${all.length}</button></div>`;
+  return `<div class="views"><button class="vbtn ${S.view === "all" ? "on" : ""}" data-act="view" data-v="all">All ${all.length}</button><button class="vbtn ${S.view === "onSelection" ? "on" : ""}" data-act="view" data-v="onSelection" ${key ? "" : 'disabled title="Select a node to see its tours"'}>${key ? `On ${esc(keyName(key))} ${on.length}` : "On selection"}</button></div><div class="tree" id="tourList">${rows}${msg}</div>`;
+}
+const nStepsOf = (r, i) => r.stops[i].blocks.length ? 1 + r.stops[i].blocks.length : 1;
+function renderTours() {
+  const el = $("#pTours"), n = vis().length, wr = vis().some(live), route = S.tourOpen && !S.showList;
+  el.classList.toggle("folded", S.toursFolded); el.classList.toggle("active", S.ctx === "tour" && route);
+  const head = `<div class="panel-head" data-act="foldTours">${ic(S.toursFolded ? "chevron-right" : "chevron-down")}<span class="t">Tours</span><span class="cnt">${n}</span>${wr ? '<span class="pdot"></span>' : ""}<span class="sp"></span><span class="ib" data-act="ask" title="Ask for a Tour…">${ic("add")}</span><span class="ib" data-act="toursMenu" title="More">${ic("ellipsis")}</span></div>`;
+  $("#toursIn").innerHTML = head + (S.toursFolded ? "" : route ? routeHTML() : listHTML());
   const cur = $("#routeList .row.here"); if (cur && !S.keepScroll) cur.scrollIntoView({ block: "nearest" });
-  const tf = $("#tfoot"), line = agentLine("foot");
-  if (line) tf.innerHTML = `<span>${line}</span>${S.agent === "writing" ? `<button class="stopb" data-act="stopBtn">${ic("debug-stop")} Stop</button>` : ""}`;
-  else if (S.changed) tf.innerHTML = `<span>1 stop changed since this was written</span>`; else tf.innerHTML = "";
-  tf.style.display = tf.innerHTML ? "" : "none";
+}
+function renderSide() { renderMainPanel(); renderTours(); }
+function openTour(r, at) {
+  S.pre = null; setCur(r); r.opened = true;
+  if (at != null) r.place = { at: "step", stop: at, step: 0 };
+  else if (!(r.place.at === "step" && r.seen.size < r.n)) r.place = { at: "cover" };
+  S.tourOpen = true; S.ctx = "tour"; S.showList = false; S.toursFolded = false;
+  const p = r.place; if (p.at === "step" && p.step === nSteps(p.stop) - 1) r.seen.add(p.stop);
+  render(); if (p.at === "cover" || !r.cam) cameraFit(false); else applyCam();
+  if (at != null) cameraEnsure(at);
+}
+function finalizeDel() { clearTimeout(S.pendT); if (S.pend) { const i = TOURS.indexOf(S.pend); if (i >= 0) TOURS.splice(i, 1); S.pend = null; render(); } }
+function delT(r) { if (!r || live(r)) return; finalizeDel(); if (S.tourOpen && CUR === r) exitTour(); r.deleted = true; S.pend = r; S.pendT = setTimeout(finalizeDel, 6000); render(); }
+function undoDel() { if (!S.pend) return; clearTimeout(S.pendT); S.pend.deleted = false; S.pend = null; render(); }
+function ask(key) {
+  key = key === undefined ? selKey() : key; const text = "Walk me through " + (key ? (key.endsWith("/") ? key : "app/" + key) : "");
+  try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+  tip(key ? `Copied: “${text}”. Paste it to your agent.` : "Copied. Add what you want explained.");
+}
+function renderModal() {
+  $("#modalList").innerHTML = vis().map(r => `<div class="it" data-act="openT" data-t="${r.id}" data-at=""><span>${esc(r.root)}</span><span class="d">${r.n} stops · ${r.started}${recState(r) ? " · " + recState(r) : ""}</span></div>`).join("");
+}
+function menuAt(btn, html) {
+  const m = $("#menu"), b = btn.getBoundingClientRect(); m.innerHTML = html; m.style.left = Math.min(b.left, innerWidth - 210) + "px"; m.style.top = b.bottom + 2 + "px"; m.classList.add("on");
 }
 
 /* ---------- bar, status ---------- */
@@ -426,19 +533,20 @@ function renderBar() {
   const st = $("#stItem"), cs = curStop(), pos = cs != null ? cs + 1 : S.place.at === "end" ? N : 0, w = S.writing != null ? S.writing + 1 : N;
   let t = "";
   const sfx = S.agent === "writing" ? ` · writing ${w}/${N}` : S.agent === "stopping" ? " · stopping" : S.agent === "nonews" ? " · no news" : "";
-  if (S.tourOpen) t = `${ic("play")} Tour ${pos}/${N}${sfx}`; else if (agentLive()) t = `${ic("play")} Tour: ${ROOT} · writing ${w}/${N}`;
+  if (S.tourOpen) t = `${ic("play")} Tour ${pos}/${N}${sfx}`; else if (T1.agent === "writing" || T1.agent === "stopping") t = `${ic("play")} Tour: ${T1.root} · writing ${(T1.writing ?? 0) + 1}/${T1.n}`;
   if (S.pre === "hidden") t = `${ic("play")} Tour: ${ROOT} · writing 1/${N}`;
   st.innerHTML = t; st.style.display = t ? "" : "none";
 }
 
 /* ---------- map ---------- */
 const CW = 300, CH = 80, GX = 380, GY = 100;
+const wd = () => ({ w: Math.max(...STOPS.map(s => s.col)) * GX + CW, h: Math.max(...STOPS.map(s => s.row)) * GY + CH });
 const pos = i => ({ x: STOPS[i].col * GX, y: STOPS[i].row * GY });
 function cardHTML(i) {
   const s = STOPS[i], p = pos(i), m = mark(i), wr = rword(i, true);
   const bcls = here(i) ? "here" : S.seen.has(i) ? "seen" : !isWritten(i) ? "nw" : "";
   const bt = m === "✓" ? `✓${i + 1}` : m === "●" ? `●${i + 1}` : m === "◌" ? `<span class="${S.writing === i && S.agent === "writing" ? "spin" : ""}">◌</span>${i + 1}` : `${i + 1}`;
-  const meta = i === 0 ? `<span>${base(s.file)}:${s.s}</span>` : `<span>↳ line ${s.via}</span><span class="r">${base(s.file)}</span>`;
+  const meta = (i === 0 || !s.via) ? `<span>${base(s.file)}${CUR.id === 1 ? ":" + s.s : ""}</span>` : `<span>↳ line ${s.via}</span><span class="r">${base(s.file)}</span>`;
   const left = [isWritten(i) && nSteps(i) > 1 ? `${nSteps(i)} steps` : "", s.docs ? "1 doc" : "", s.out ? `<span title="${s.out} call is not on this tour">+${s.out}</span>` : ""].filter(Boolean).join("&nbsp;&nbsp;");
   return `<div class="tc kind-${s.kind} ${here(i) ? "here" : ""} ${!isWritten(i) ? "nw" : ""} ${S.hl === i ? "hl" : ""}" data-act="jump" data-i="${i}" data-card="${i}" style="left:${p.x}px;top:${p.y}px">
     <div class="hd"><span class="badge ${bcls}">${bt}</span>${kindIc(s.kind)}<span class="nm">${s.name}</span><span class="ib" data-act="goCode" data-i="${i}" title="Go to Code">${ic("link-external")}</span></div>
@@ -447,24 +555,24 @@ function cardHTML(i) {
 function renderMap() {
   const cards = $("#cards"), edges = $("#edges");
   if (S.ctx === "main") {
-    const M = [["app", "folder", 0, 100, ""], ["checkout.py", "file", 380, 0, "2 functions"], ["inventory.py", "file", 380, 100, "3 functions"], ["payments.py", "file", 380, 200, "2 functions"]];
-    cards.innerHTML = M.map(([n, k, x, y, d]) => `<div class="tc kind-${k}" style="left:${x}px;top:${y}px"><div class="hd" style="padding-left:12px"><span class="k-${k}">${ic(k === "folder" ? "folder" : "file")}</span><span class="nm">${n}</span></div><div class="meta"><span>${d || "4 files"}</span></div><div class="ft"><span></span></div></div>`).join("");
-    edges.innerHTML = [0, 100, 200].map(y => `<path class="edge contain" d="M300 140 H340 V${y + 40} H380"/>`).join(""); edges.setAttribute("width", 700); edges.setAttribute("height", 300); return;
+    const M = [["app", "folder", "", 0, 100, "4 files"], ["checkout.py", "file", "checkout.py", 380, 0, "2 functions"], ["inventory.py", "file", "inventory.py", 380, 100, "3 functions"], ["payments.py", "file", "payments.py", 380, 200, "2 functions"], ["reserve_stock", "function", "inventory.py::reserve_stock", 760, 100, "line 19"]];
+    cards.innerHTML = M.map(([n, k, key, x, y, d]) => { const c = key ? tcount(key) : 0; return `<div class="tc kind-${k} ${key && S.sel === key ? "sel" : ""}" ${key ? `data-act="selNode" data-key="${key}"` : ""} style="left:${x}px;top:${y}px"><div class="hd" style="padding-left:12px">${kindIc(k)}<span class="nm">${n}</span></div><div class="meta"><span>${d}</span></div><div class="ft"><span></span>${c ? `<span class="r tn" data-act="showTours" data-key="${key}" title="on ${c} tours: click to see them">▶ ${c}</span>` : ""}</div></div>`; }).join("");
+    edges.innerHTML = [0, 100, 200].map(y => `<path class="edge contain" d="M300 140 H340 V${y + 40} H380"/>`).join("") + `<path class="edge contain" d="M680 140 H760"/>`; edges.setAttribute("width", 1060); edges.setAttribute("height", 300); return;
   }
   const cs = curStop(), path = new Set(cs != null ? chain(cs).slice(1) : []);
   let e = ""; STOPS.forEach((s, i) => { if (s.parent == null) return; const a = pos(s.parent), b = pos(i), x1 = a.x + CW, y1 = a.y + 40, x2 = b.x, y2 = b.y + 40, mx = x1 + 40;
     e += `<path class="edge ${path.has(i) ? "heavy" : ""}" d="M${x1} ${y1} H${mx} V${y2} H${x2}"/>`; });
-  edges.innerHTML = e; edges.setAttribute("width", 2 * GX + CW); edges.setAttribute("height", 4 * GY + CH);
+  edges.innerHTML = e; edges.setAttribute("width", wd().w); edges.setAttribute("height", wd().h);
   cards.innerHTML = STOPS.map((_, i) => cardHTML(i)).join("");
   renderMini();
 }
 function renderMini() {
   const m = $("#minimap"); m.classList.toggle("on", S.minimap && S.ctx === "tour"); if (!m.classList.contains("on")) return;
-  m.innerHTML = `<svg viewBox="-20 -20 ${2 * GX + CW + 40} ${4 * GY + CH + 40}">${STOPS.map((_, i) => `<rect x="${pos(i).x}" y="${pos(i).y}" width="${CW}" height="${CH}" fill="${here(i) ? "var(--focus)" : "var(--widget-border)"}"/>`).join("")}</svg>`;
+  m.innerHTML = `<svg viewBox="-20 -20 ${wd().w + 40} ${wd().h + 40}">${STOPS.map((_, i) => `<rect x="${pos(i).x}" y="${pos(i).y}" width="${CW}" height="${CH}" fill="${here(i) ? "var(--focus)" : "var(--widget-border)"}"/>`).join("")}</svg>`;
 }
 /* camera: S.cam[ctx] = {x,y,k} */
 const vp = () => $("#viewport").getBoundingClientRect();
-const worldSize = () => S.ctx === "main" ? { w: 680, h: 280 } : { w: 2 * GX + CW, h: 4 * GY + CH };
+const worldSize = () => S.ctx === "main" ? { w: 1060, h: 340 } : wd();
 function applyCam(anim) {
   const c = S.cam[S.ctx]; if (!c) return; const w = $("#world"); w.classList.toggle("anim", !!anim && !S.rm);
   w.style.transform = `translate(${c.x}px,${c.y}px) scale(${c.k})`;
@@ -512,7 +620,7 @@ function stageHTML() {
   if (p.at === "cover") {
     const w = S.written.size; const sts = S.agent === "writing" ? `◌ the agent is writing stop ${(S.writing ?? 0) + 1} of ${N} …` : S.agent === "complete" ? `✓ all ${N} stops are written` : S.agent === "stopping" ? agentLine() : S.agent === "stopped" ? `stopped: ${w} of ${N} written` : agentLine("foot");
     return `<div class="sh"><span class="mk">${ic("play")}</span><span class="nm">Tour of ${ROOT}</span><span class="sp"></span><button class="ib" data-act="fold" title="Fold">${ic("chevron-down")}</button></div>
-      <div class="cover"><div class="d"> </div><div>${N} stops · about 7 min · ${ROOT}, what it calls, and what those call</div><div class="d">app/checkout.py · written for the code as it is at f4d6e15</div>
+      <div class="cover">${CUR.query ? `<div class="q">“${esc(CUR.query)}”</div>` : `<div class="d"> </div>`}<div>${N} stops · about ${Math.max(1, Math.ceil(TOTAL_STEPS * 20 / 60))} min · ${esc(CUR.desc)}</div><div class="d">${esc(STOPS[0].file)} · written for the code as it is at ${CUR.commit}</div>${recChanged(CUR) ? `<div style="color:var(--warn)">${ic("warning")} The code changed after this was written.</div>` : ""}
       <div class="act"><span class="d">${sts}</span><span class="sp"></span><button class="btn" data-act="next">Start ›</button></div></div>`;
   }
   if (p.at === "end") {
@@ -525,15 +633,15 @@ function stageHTML() {
   const i = p.stop, s = STOPS[i], wr = isWritten(i), nb = s.blocks.length, blk = nb && p.step > 0 ? s.blocks[p.step - 1] : null;
   const via = s.via ? `<span class="via" data-act="jump" data-i="${s.parent}" data-j="${stepForLine(s.parent, s.via)}">${ic("call-outgoing")}called on line ${s.via}</span>` : "";
   const place = `stop ${i + 1} of ${N}${nSteps(i) > 1 && wr ? ` · ${p.step + 1} of ${nSteps(i)}` : ""}`;
-  const head = `<div class="sh ${wr ? "" : "nw"}"><span class="mk">${wr ? "●" : "◌"}</span><span>${i + 1}</span>${kindIc(s.kind)}<span class="nm">${s.name}</span><span class="loc" data-act="goCode" title="Go to Code">${base(s.file)}:${s.s}</span>${via}<span class="sp"></span><span class="place">${place}</span><button class="ib" data-act="goCode" title="Go to Code">${ic("link-external")}</button><button class="ib" data-act="fold" title="Fold (.)">${ic("chevron-down")}</button></div>`;
+  const head = `<div class="sh ${wr ? "" : "nw"}"><span class="mk">${wr ? "●" : "◌"}</span><span>${i + 1}</span>${kindIc(s.kind)}<span class="nm">${s.name}</span><span class="loc" data-act="goCode" title="Go to Code">${base(s.file)}${CUR.id === 1 ? ":" + s.s : ""}</span>${via}<span class="sp"></span><span class="place">${place}</span><button class="ib" data-act="goCode" title="Go to Code">${ic("link-external")}</button><button class="ib" data-act="fold" title="Fold (.)">${ic("chevron-down")}</button></div>`;
   // code
   const mode = !wr ? "plain" : s.mode === "contextual" ? "dim" : !nb ? "lit" : p.step === 0 ? "intro" : "block";
   const links = {}; STOPS.forEach((c, k) => { if (c.parent === i) links[c.via] = { name: c.name, i: k }; });
   const code = lines(i).map(([L, t], idx) => {
     t = shownLine(i, L, t); const inB = blk && L >= blk.s && L <= blk.e;
     const cls = mode === "lit" || inB ? "lit" : mode === "dim" || mode === "block" ? "dim" : "";
-    return `<div class="ln ${cls} ${mode === "intro" && idx === 0 ? "mark1" : ""} ${i === 2 && S.changed && L === 22 ? "edited" : ""}" data-L="${L}"><span class="n">${L}</span><span class="b"></span><span class="t">${hl(t, links[L])}</span></div>`;
-  }).join("");
+    return `<div class="ln ${cls} ${mode === "intro" && idx === 0 ? "mark1" : ""} ${CUR.id === 1 && i === 2 && CUR.changed && L === 22 ? "edited" : ""}" data-L="${L}"><span class="n">${L}</span><span class="b"></span><span class="t">${hl(t, links[L])}</span></div>`;
+  }).join("") || '<div class="ln"><span class="t" style="padding-left:20px;color:var(--dim)">(the code of this stop is not in the mockup)</span></div>';
   // text
   let tx;
   if (!wr) {
@@ -542,14 +650,14 @@ function stageHTML() {
   } else {
     const deg = s.degraded; let marks = "";
     if (deg) marks += `<div class="mrk w">${ic("warning")} No explanation was written for these lines.</div>`;
-    if (i === 2 && S.changed) marks += `<div class="mrk">The code changed after this was written. The lines may not match.</div>`;
+    if (isChanged(i)) marks += `<div class="mrk">The code changed after this was written. The lines may not match.</div>`;
     if (mode === "intro" || mode === "lit" || mode === "dim") {
       tx = `<p class="lead">${md(s.intro)}</p>`;
       if (s.first != null) tx += `<div class="mrk">⇢ Explained at stop ${s.first + 1}<span class="go" data-act="jump" data-i="${s.first}">[Go there]</span></div>`;
     } else tx = `<div class="ttl">${esc(blk.focus)}</div>${blk.text ? `<p>${md(blk.text)}</p>` : ""}`;
     tx += marks;
   }
-  return `${head}<div class="sbody"><div class="codewrap"><div class="codepane ${i === 2 && S.changed ? "chg" : ""}" id="codepane">${code}</div><button class="more" id="more" data-act="more"></button></div>
+  return `${head}<div class="sbody"><div class="codewrap"><div class="codepane ${isChanged(i) ? "chg" : ""}" id="codepane">${code}</div><button class="more" id="more" data-act="more"></button></div>
     <div class="textpane" ${S.textW ? `style="width:${S.textW}px"` : ""}><div class="tgrip" id="tgrip"></div><div class="tx ${S.fadeNext ? "fade" : ""}">${tx}</div>${foot()}</div></div>`;
 }
 function renderStage() {
@@ -590,17 +698,14 @@ function renderPre() {
   if (S.pre === "term") $("#termTxt").innerHTML = `<span class="dim">&gt; walk me through checkout_order</span>\n\n● How far should the tour of checkout_order go?\n\n  1. Only checkout_order                       1 stop    · about 1 min\n  2. And what it calls                         6 stops   · about 4 min\n  3. And what those call                      10 stops   · about 7 min\n  4. All the way down                         11 stops   · about 8 min\n\n<span class="dim">&gt; 3</span>\n\n● Tour started: checkout_order, what it calls, and what those call · 10 stops · about 7 min.\n  It is on the V-NOC canvas. Say "deeper" for more.\n\n<button class="btn" data-act="notifOpen">The agent runs: vnoc walk start  ›</button>`;
 }
 function menuOpen() {
-  const m = $("#menu"), b = $("#bMenu").getBoundingClientRect(), c = $("#cg").getBoundingClientRect();
-  m.innerHTML = `<div class="it" data-act="fit">Fit Route</div><div class="it" data-act="mini">${S.minimap ? "Hide" : "Show"} Minimap</div><hr><div class="it" data-act="again">Start Again</div><div class="it" data-act="openModal">Open Tour…</div><div class="it" data-act="closeTour">Close Tour</div>`;
-  m.style.left = Math.min(b.left - c.left, c.width - 200) + "px"; m.style.top = b.bottom - c.top + 2 + "px"; m.classList.add("on");
+  menuAt($("#bMenu"), `<div class="it" data-act="fit">Fit Route</div><div class="it" data-act="mini">${S.minimap ? "Hide" : "Show"} Minimap</div><hr><div class="it" data-act="again">Start Again</div><div class="it" data-act="openModal">Open Tour…</div><div class="it" data-act="closeTour">Close Tour</div>`);
 }
 function renderDocs() { const d = $("#docs"), i = curStop(); d.classList.toggle("on", S.docs && S.ctx === "tour"); if (i == null) { d.innerHTML = `<h4>Docs</h4><p>Nothing selected.</p>`; return; } d.innerHTML = `<h4>Docs · ${STOPS[i].name}</h4><p>${i === 2 ? "A doc someone already wrote for this node: <i>“Stock is one number per SKU; there is no separate reserved count.”</i>" : "No doc on this node yet."}</p><p style="color:var(--dim)">(static) The panel follows the current stop, so a doc and the tour's sentence can be read side by side.</p>`; }
 
 /* ---------- render ---------- */
 function render() {
   renderSide(); renderBar(); renderMap(); renderStage(); renderPre(); renderDocs();
-  $("#mStop").textContent = (curStop() ?? 0) + 1;
-  $("#cg").classList.toggle("narrow", S.narrow);
+    $("#cg").classList.toggle("narrow", S.narrow);
 }
 
 /* ---------- events ---------- */
@@ -624,25 +729,46 @@ document.addEventListener("click", e => {
     case "mini": S.minimap = !S.minimap; render(); break;
     case "again": S.place = { at: "cover" }; S.seen = new Set(); S.back = []; render(); cameraFit(true); break;
     case "more": { const cp = $("#codepane"); cp.scrollTop += cp.clientHeight - 20; break; }
-    case "openModal": $("#modal").classList.add("on"); break;
-    case "openTourN": $("#modal").classList.remove("on"); S.pre = null; toTour(); render(); cameraFit(false); break;
+    case "openModal": renderModal(); $("#modal").classList.add("on"); break;
+    case "openTourN": $("#modal").classList.remove("on"); openTour(T1); break;
+    case "openT": { $("#modal").classList.remove("on"); const r = TOURS.find(x => x.id === +el.dataset.t), at = el.dataset.at; if (S.tourOpen && CUR === r && !at) { S.showList = false; S.pre = null; S.ctx = "tour"; render(); applyCam(); } else openTour(r, at ? +at : null); break; }
+    case "delT": delT(TOURS.find(x => x.id === +el.dataset.t)); break; case "undoDel": undoDel(); break;
+    case "stopT": stopAgent(); break;
+    case "view": S.view = el.dataset.v; S.listFocus = 0; renderTours(); break;
+    case "showList": S.showList = true; render(); break;
+    case "foldTours": S.toursFolded = !S.toursFolded; renderTours(); break;
+    case "ask": ask(el.dataset.key); break;
+    case "toursMenu": e.stopPropagation(); menuAt(el, `<div class="it" data-act="delFinished">Delete Finished Tours</div><div class="it" data-act="delAll">Delete All Tours…</div>`); break;
+    case "delFinished": finalizeDel(); for (let k = TOURS.length - 1; k >= 0; k--) if (recState(TOURS[k]) === "finished") { if (S.tourOpen && CUR === TOURS[k]) exitTour(); TOURS.splice(k, 1); } render(); break;
+    case "delAll": if (confirm("Delete all tours that are not being written?")) { finalizeDel(); if (S.tourOpen && !live(CUR)) exitTour(); for (let k = TOURS.length - 1; k >= 0; k--) if (!live(TOURS[k])) TOURS.splice(k, 1); render(); } break;
+    case "selNode": S.sel = el.dataset.key; S.listFocus = 0; if (S.ctx !== "main") toMain(); else render(); break;
+    case "showTours": S.sel = el.dataset.key; S.toursFolded = false; S.showList = true; S.view = "onSelection"; S.listFocus = 0; if (S.ctx !== "main") toMain(); else render(); break;
     case "notNow": $("#toastHidden").classList.remove("on"); break;
     case "notifOpen": S.pre = null; S.ctx = "tour"; S.tourOpen = true; restart(); break;
-    case "stItem": if (S.pre === "hidden") { S.pre = null; } toTour(); render(); cameraFit(false); break;
+    case "stItem": S.pre = null; if (S.tourOpen) { toTour(); } else openTour(T1); break;
   }
 });
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal") $("#modal").classList.remove("on"); });
-document.addEventListener("click", e => { if (!e.target.closest("#menu,#bMenu")) $("#menu").classList.remove("on"); });
+document.addEventListener("click", e => { if (!e.target.closest("#menu,#bMenu,[data-act=toursMenu]")) $("#menu").classList.remove("on"); });
 document.addEventListener("dblclick", e => { const r = e.target.closest("#routeList .row:not(.srow)"); if (r) goCode(); });
 document.addEventListener("mouseover", e => { const el = e.target.closest("[data-hl]"); const n = el ? +el.dataset.hl : null; if (n !== S.hl) { S.hl = n; $$("[data-card]").forEach(c => c.classList.toggle("hl", +c.dataset.card === n && !c.classList.contains("here"))); } });
 $("#cg").addEventListener("mousedown", () => { if (!document.activeElement.closest("#cg")) $("#cg").focus(); });
-$("#pTour").addEventListener("keydown", e => {
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") { S.rowFocus = Math.max(0, Math.min(N - 1, S.rowFocus + (e.key === "ArrowDown" ? 1 : -1))); renderSide(); const r = $$("#routeList .row:not(.srow)")[S.rowFocus]; r && r.classList.add("fo") && r.scrollIntoView({ block: "nearest" }); e.preventDefault(); e.stopPropagation(); }
-  else if (e.key === "Enter") { S.keepScroll = true; go({ at: "step", stop: S.rowFocus, step: 0 }, true); S.keepScroll = false; e.stopPropagation(); }
+$("#pTours").addEventListener("keydown", e => {
+  const route = S.tourOpen && !S.showList;
+  if (route) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { S.rowFocus = Math.max(0, Math.min(N - 1, S.rowFocus + (e.key === "ArrowDown" ? 1 : -1))); renderTours(); const r = $$("#routeList .row:not(.srow)")[S.rowFocus]; r && r.classList.add("fo") && r.scrollIntoView({ block: "nearest" }); e.preventDefault(); e.stopPropagation(); }
+    else if (e.key === "Enter") { S.keepScroll = true; go({ at: "step", stop: S.rowFocus, step: 0 }, true); S.keepScroll = false; e.stopPropagation(); }
+    return;
+  }
+  const rows = $$("#tourList .trow[data-t]"); if (!rows.length && !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { S.listFocus = Math.max(0, Math.min(rows.length - 1, S.listFocus + (e.key === "ArrowDown" ? 1 : -1))); renderTours(); e.preventDefault(); }
+  else if (e.key === "Enter" || e.key === " ") { rows[S.listFocus] && rows[S.listFocus].click(); e.preventDefault(); }
+  else if (e.key === "Delete" || (e.key === "Backspace" && e.metaKey)) { const r = rows[S.listFocus] && TOURS.find(x => x.id === +rows[S.listFocus].dataset.t); delT(r); e.preventDefault(); }
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { S.view = e.key === "ArrowRight" && selKey() ? "onSelection" : "all"; S.listFocus = 0; renderTours(); e.preventDefault(); }
 });
-$("#pTour").addEventListener("blur", () => $$("#routeList .fo").forEach(r => r.classList.remove("fo")));
+$("#pTours").addEventListener("blur", () => $$("#pTours .fo").forEach(r => r.classList.remove("fo")));
 document.addEventListener("keydown", e => {
-  if (S.ctx !== "tour" || S.pre || e.target.closest("#pTour") || e.target.closest("select")) return;
+  if (S.ctx !== "tour" || S.pre || e.target.closest("#pTours") || e.target.closest("select")) return;
   const k = e.key, p = S.place; let used = true;
   if (k === "ArrowRight" || k === " ") { p.at === "end" ? 0 : next(); }
   else if (k === "ArrowLeft" && e.altKey) backBtn(); else if (k === "ArrowLeft") prev();
@@ -657,17 +783,17 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- demo strip ---------- */
-function syncStrip() { $("#bSilent").classList.toggle("on", S.silent); $("#bChanged").classList.toggle("on", S.changed); $("#bWide").classList.toggle("on", !document.body.classList.contains("narrowW")); $("#bNarrow").classList.toggle("on", document.body.classList.contains("narrowW")); $("#bRm").textContent = S.rm ? "on" : "off"; $("#bRm").classList.toggle("on", S.rm); }
-function restart() { Object.assign(S, fresh()); S.folded = false; clockSet(); render(); S.cam.tour = null; requestAnimationFrame(() => cameraFit(false)); syncStrip(); }
+function syncStrip() { $("#bSilent").classList.toggle("on", T1.silent); $("#bChanged").classList.toggle("on", T1.changed); $("#bWide").classList.toggle("on", !document.body.classList.contains("narrowW")); $("#bNarrow").classList.toggle("on", document.body.classList.contains("narrowW")); $("#bRm").textContent = S.rm ? "on" : "off"; $("#bRm").classList.toggle("on", S.rm); }
+function restart() { setCur(T1); S.showList = false; Object.assign(S, fresh()); S.folded = false; clockSet(); render(); S.cam.tour = null; requestAnimationFrame(() => cameraFit(false)); syncStrip(); }
 $("#strip").addEventListener("click", e => {
   const b = e.target.closest("[data-s]"); if (!b) return; const a = b.dataset.s;
   if (a === "theme") { S.light = !S.light; document.body.classList.toggle("light", S.light); }
   else if (a === "restart") { S.pre = null; S.ctx = "tour"; S.tourOpen = true; restart(); }
-  else if (a === "all") { for (let i = 0; i < N; i++) S.written.add(i); S.writing = null; if (S.agent !== "stopped") S.agent = "complete"; S.silent = false; clockSet(); render(); }
-  else if (a === "silent") { S.silent = !S.silent; if (!S.silent && S.agent === "nonews") S.agent = "writing"; clockSet(); render(); }
+  else if (a === "all") { onT1(() => { for (let i = 0; i < N; i++) S.written.add(i); S.writing = null; if (S.agent !== "stopped") S.agent = "complete"; S.silent = false; }); clockSet(); render(); }
+  else if (a === "silent") { T1.silent = !T1.silent; if (!T1.silent && T1.agent === "nonews") T1.agent = "writing"; clockSet(); render(); }
   else if (a === "term") { S.pre = "term"; S.ctx = "tour"; render(); }
   else if (a === "hidden") { $("#toastHidden").classList.add("on"); S.pre = "hidden"; render(); }
-  else if (a === "changed") { S.changed = !S.changed; render(); }
+  else if (a === "changed") { T1.changed = !T1.changed; render(); }
   else if (a === "wide" || a === "narrow") { document.body.classList.toggle("narrowW", a === "narrow"); }
   else if (a === "rm") { S.rm = !S.rm; document.body.classList.toggle("rm", S.rm); }
   syncStrip();
