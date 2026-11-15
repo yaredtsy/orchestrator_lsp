@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>V-NOC tour: mockup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Static mockup of walkthrough/ (06-mockup-brief.md). Fake agent = a clock. Minicart's checkout_order, 10 stops, 20 steps.
+  Plain JS, no build step. Icons are VS Code's codicons from a CDN (needs a network). The strip at the bottom is NOT part of the design.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.36/dist/codicon.css">
+<style>
+:root {
+  --bg: #1e1e1e; --side: #252526; --activity: #333333; --border: #3c3c3c; --fg: #cccccc; --dim: #9d9d9d;
+  --widget: #252526; --widget-border: #454545; --focus: #007fd4; --sel-active: #04395e; --sel-inactive: #37373d;
+  --hover: #2a2d2e; --btn2: #3a3d41; --blue: #3794ff; --err: #f48771; --warn: #cca700; --toolbar-hover: #5a5d5e50;
+  --folder: #dcb67a; --file: #75beff; --class: #ee9d28; --function: #b180d7; --status: #007acc; --status-fg: #fff;
+  --code-kw: #569cd6; --code-str: #ce9178; --code-com: #6a9955; --code-fn: #dcdcaa; --dot-grid: #333;
+  --lit: #ffffff14; --panel: #1e1e1e;
+}
+body.light {
+  --bg: #ffffff; --side: #f3f3f3; --activity: #2c2c2c; --border: #d4d4d4; --fg: #3b3b3b; --dim: #717171;
+  --widget: #ffffff; --widget-border: #c8c8c8; --focus: #0090f1; --sel-active: #0060c0; --sel-inactive: #e4e6f1;
+  --hover: #e8e8e8; --btn2: #e0e0e0; --blue: #0066bf; --err: #e51400; --warn: #bf8803; --toolbar-hover: #b8b8b850;
+  --folder: #b8860b; --file: #1a7fc4; --class: #c27a05; --function: #8250c8;
+  --code-kw: #0000ff; --code-str: #a31515; --code-com: #008000; --code-fn: #795e26; --dot-grid: #e2e2e2;
+  --lit: #fdff0033; --panel: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #111; color: var(--fg); font: 13px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; overflow: hidden; display: flex; flex-direction: column; }
+.mono, .code { font-family: "SF Mono", Menlo, Consolas, monospace; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.codicon { font-size: 16px; line-height: 1; vertical-align: middle; }
+.k-function { color: var(--function); } .k-class { color: var(--class); } .k-file { color: var(--file); } .k-folder { color: var(--folder); }
+
+#app { background: var(--bg); display: grid; grid-template-columns: 48px 300px 1fr; grid-template-rows: minmax(0, 1fr) 22px; height: calc(100vh - 44px); justify-content: start; }
+body.narrowW #app { grid-template-columns: 48px 300px 560px; }
+#activity { background: var(--activity); display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+#activity .a { width: 48px; height: 48px; display: grid; place-items: center; color: #858585; position: relative; } #activity .a .codicon { font-size: 24px; }
+#activity .a.on { color: #fff; } #activity .a.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #fff; }
+#status { grid-column: 1 / -1; background: var(--status); color: var(--status-fg); display: flex; align-items: center; padding: 0 10px; gap: 14px; font-size: 12px; }
+#status .sp { flex: 1; } #status button { padding: 0 6px; border-radius: 3px; height: 18px; } #status button:hover { background: #fff3; }
+#status .codicon { font-size: 13px; }
+
+/* sidebar */
+#side { background: var(--side); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-right: 1px solid var(--border); }
+.sec-title { height: 35px; padding: 0 8px 0 20px; display: flex; align-items: center; text-transform: uppercase; font-size: 11px; letter-spacing: .3px; color: var(--dim); flex: none; }
+.sp { flex: 1; } .ib { width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center; color: var(--fg); flex: none; }
+.ib:hover { background: var(--toolbar-hover); } .ib[disabled] { opacity: .35; pointer-events: none; }
+#search { margin: 0 8px 6px; display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 2px; padding: 0 6px; height: 24px; color: var(--dim); flex: none; }
+#panels { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.panel { display: flex; flex-direction: column; min-height: 90px; border-top: 1px solid var(--border); position: relative; outline: 0; }
+.panel.active::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--focus); z-index: 2; }
+#pMain { flex: 0 0 33%; } #pTour { flex: 1 1 0; }
+body.noTour #pTour { display: none; } body.noTour #pMain { flex: 1; }
+.sash { position: absolute; left: 0; right: 0; top: -3px; height: 4px; cursor: row-resize; z-index: 3; } .sash:hover { transition: background-color .1s .3s; background: var(--focus); }
+.panel-head { height: 22px; display: flex; align-items: center; padding: 0 6px 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; background: #ffffff08; flex: none; gap: 6px; cursor: pointer; }
+.panel.active .panel-head .t { font-weight: 700; } .panel-head .n { color: var(--dim); text-transform: none; }
+.focusbar { height: 24px; display: flex; align-items: center; gap: 4px; padding: 0 6px 0 10px; font-size: 12px; color: var(--dim); flex: none; }
+.tree { flex: 1; overflow: auto; outline: 0; padding-bottom: 6px; }
+.row { height: 22px; display: flex; align-items: center; cursor: pointer; padding-right: 6px; white-space: nowrap; position: relative; }
+.row:hover { background: var(--hover); } .row.fo { outline: 1px solid var(--focus); outline-offset: -1px; }
+.row .chev { width: 16px; display: grid; place-items: center; color: var(--dim); flex: none; }
+.row .mk { width: 18px; text-align: center; flex: none; color: var(--dim); font-size: 13px; }
+.row .num { width: 18px; text-align: right; color: var(--dim); font-size: 12px; margin-right: 6px; flex: none; }
+.row .ic { margin-right: 5px; flex: none; display: grid; place-items: center; }
+.row .label { overflow: hidden; text-overflow: ellipsis; flex: none; max-width: 62%; }
+.row .desc { color: var(--dim); font-size: 12px; margin-left: auto; padding-left: 8px; flex: none; }
+.row .go { display: none; margin-left: 4px; } .row:hover .go { display: grid; } .row:hover .desc { display: none; }
+.row.here { background: var(--sel-inactive); } .row.here .mk { color: var(--focus); }
+.row.seen .label, .row.nw .label { color: var(--dim); } .row.nw .mk { color: var(--dim); }
+.row.srow { height: 20px; color: var(--dim); font-size: 12px; } .row.srow.cur { color: var(--fg); }
+.row.srow .lab { overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.tfoot { border-top: 1px solid var(--border); height: 26px; display: flex; align-items: center; padding: 0 8px 0 12px; font-size: 12px; color: var(--dim); gap: 8px; flex: none; }
+.tfoot .stopb { margin-left: auto; display: flex; gap: 3px; align-items: center; color: var(--fg); padding: 1px 6px; border-radius: 3px; } .tfoot .stopb:hover { background: var(--toolbar-hover); }
+.tfoot .stopb .codicon { font-size: 13px; }
+
+/* canvas */
+#cg { display: flex; flex-direction: column; min-width: 0; background: var(--bg); position: relative; outline: 0; overflow: hidden; }
+#bar { height: 35px; display: flex; align-items: center; gap: 6px; padding: 0 6px; border-bottom: 1px solid var(--border); flex: none; position: relative; }
+#bar .vr { width: 1px; height: 16px; background: var(--border); flex: none; }
+.chips { display: flex; gap: 4px; align-items: center; flex: none; }
+.chip { height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 6px 0 9px; border: 1px solid var(--widget-border); border-radius: 11px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.chip.on { background: var(--btn2); border-color: transparent; font-weight: 600; } .chip .x { display: grid; place-items: center; border-radius: 50%; } .chip .x:hover { background: var(--toolbar-hover); } .chip .codicon { font-size: 13px; }
+.chip .pdot { width: 6px; height: 6px; border-radius: 50%; background: var(--focus); animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+.crumbs { flex: 1; display: flex; align-items: center; gap: 1px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12px; }
+.crumb { padding: 1px 4px; border-radius: 3px; cursor: pointer; color: var(--dim); } .crumb:hover { background: var(--hover); color: var(--fg); }
+.crumb.last { color: var(--fg); font-weight: 700; cursor: default; } .crumb.last:hover { background: none; }
+.crumbs .sep { color: var(--dim); opacity: .7; }
+#agentTxt { font-size: 12px; color: var(--dim); display: flex; align-items: center; gap: 4px; white-space: nowrap; flex: none; }
+#agentTxt .stopb { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; color: var(--fg); } #agentTxt .stopb:hover { background: var(--toolbar-hover); } #agentTxt .stopb .codicon { font-size: 13px; }
+#mapWrap { flex: 1; min-height: 0; position: relative; display: flex; }
+#viewport { flex: 1; position: relative; overflow: hidden; cursor: grab; background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px); background-size: 20px 20px; }
+#viewport.pan { cursor: grabbing; } #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; } #world.anim { transition: transform .2s ease; }
+#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.edge { fill: none; stroke: var(--widget-border); stroke-width: 1.5; stroke-dasharray: 4 3; } .edge.contain { stroke-dasharray: none; } .edge.heavy { stroke: var(--focus); stroke-width: 2.5; stroke-dasharray: none; }
+#controls { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; background: var(--widget); border: 1px solid var(--widget-border); border-radius: 4px; overflow: hidden; z-index: 3; }
+#controls button { width: 26px; height: 26px; display: grid; place-items: center; } #controls button:hover { background: var(--hover); } #controls button + button { border-top: 1px solid var(--widget-border); }
+#minimap { position: absolute; right: 10px; bottom: 10px; width: 170px; height: 110px; background: var(--widget); border: 1px solid var(--widget-border); border-radius: 4px; z-index: 3; display: none; } #minimap.on { display: block; } #minimap svg { width: 100%; height: 100%; }
+#docs { position: absolute; right: 0; top: 0; bottom: 0; width: 260px; background: var(--side); border-left: 1px solid var(--border); z-index: 4; display: none; padding: 10px 14px; overflow: auto; font-size: 12px; } #docs.on { display: block; }
+#docs h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; color: var(--dim); font-weight: 400; } #docs p { margin: 0 0 10px; line-height: 1.5; }
+
+/* tour card */
+.tc { position: absolute; width: 300px; height: 80px; display: flex; flex-direction: column; background: var(--widget); border: 1px solid var(--widget-border); border-radius: 4px; cursor: pointer; user-select: none; box-shadow: 0 1px 3px #0003; font-size: 12px; }
+.tc::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px; border-radius: 4px 0 0 4px; background: var(--function); }
+.tc.kind-class::before { background: var(--class); } .tc.kind-file::before { background: var(--file); } .tc.kind-folder::before { background: var(--folder); }
+.tc.nw { border-style: dashed; border-color: var(--dim); } .tc.here { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; } .tc.hl:not(.here) { outline: 2px dotted var(--focus); outline-offset: -1px; }
+.tc .hd { height: 30px; display: flex; align-items: center; padding: 0 4px 0 10px; gap: 6px; flex: none; } .tc .hd .nm { font-weight: 600; font-size: 13px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc .meta { height: 22px; padding: 0 10px 0 12px; display: flex; align-items: center; color: var(--dim); gap: 8px; flex: none; } .tc .meta .r { margin-left: auto; }
+.tc .ft { flex: 1; border-top: 1px solid var(--widget-border); padding: 0 10px 0 12px; display: flex; align-items: center; gap: 10px; color: var(--dim); } .tc .ft .r { margin-left: auto; }
+.badge { min-width: 30px; height: 18px; padding: 0 5px; border-radius: 9px; border: 1px solid var(--dim); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--fg); font-weight: 600; flex: none; }
+.badge.seen { border-color: transparent; color: var(--dim); background: var(--hover); } .badge.here { background: var(--focus); border-color: var(--focus); color: #fff; } .badge.nw { border-style: dotted; color: var(--dim); } .badge.nw.here { color: #fff; border-style: solid; }
+.spin { display: inline-block; animation: spin 1.4s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+.tc .ib { width: 20px; height: 20px; } .tc .ib .codicon { font-size: 14px; }
+.tc .warn { color: var(--warn); }
+
+/* stage */
+#stage { flex: none; border-top: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; position: relative; min-height: 0; overflow: hidden; }
+#stage .ssash { position: absolute; left: 0; right: 0; top: -3px; height: 6px; cursor: ns-resize; z-index: 5; } #stage .ssash:hover { background: var(--focus); opacity: .6; }
+.sh { height: 30px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
+.sh .mk { font-size: 12px; color: var(--focus); } .sh.nw .mk { color: var(--dim); }
+.sh .nm { font-weight: 700; font-size: 13px; } .sh .loc { color: var(--dim); cursor: pointer; } .sh .loc:hover { text-decoration: underline; }
+.sh .via { color: var(--blue); cursor: pointer; display: flex; align-items: center; gap: 2px; } .sh .via:hover { text-decoration: underline; } .sh .via .codicon { font-size: 13px; }
+.sh .place { color: var(--dim); }
+.sbody { flex: 1; min-height: 0; display: flex; }
+.codewrap { flex: 1; min-width: 0; position: relative; display: flex; } .codepane { flex: 1; overflow: auto; padding: 7px 0; font-size: 12.5px; line-height: 19px; }
+.ln { display: flex; height: 19px; transition: opacity .15s; } .ln .n { width: 52px; text-align: right; padding-right: 10px; color: var(--dim); flex: none; user-select: none; } .ln .b { width: 3px; flex: none; margin-right: 10px; }
+.ln .t { white-space: pre; } .ln.dim { opacity: .55; } .ln.lit { background: var(--lit); } .ln.lit .b { background: var(--focus); } .ln.mark1 .b { background: var(--dim); width: 1px; margin-left: 1px; margin-right: 12px; }
+.chg .ln.lit { background: none; } .chg .ln.lit .b { background: none; border-left: 3px dashed var(--focus); } .ln.edited .t { background: #cca70033; }
+.ln .t .kw { color: var(--code-kw); } .ln .t .str { color: var(--code-str); } .ln .t .com { color: var(--code-com); } .ln .t .fn { color: var(--code-fn); }
+.call { cursor: pointer; } .call:hover { text-decoration: underline; color: var(--blue); }
+.more { position: absolute; left: 70px; bottom: 6px; background: var(--widget); border: 1px solid var(--widget-border); border-radius: 10px; padding: 1px 10px; font-size: 11px; display: none; z-index: 2; } .more:hover { background: var(--hover); } .more.on { display: block; }
+.textpane { width: 40%; min-width: 320px; max-width: 460px; border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; position: relative; }
+.tgrip { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 4; } .tgrip:hover { background: var(--focus); opacity: .5; }
+.tx { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 4px; }
+.fade { animation: fade .15s; } @keyframes fade { from { opacity: 0; } }
+.ttl { font-weight: 600; font-size: 13px; border-left: 2px solid var(--focus); padding-left: 8px; margin: 0 0 6px -10px; line-height: 1.4; }
+.tx p { margin: 0; line-height: 1.5; font-size: 13px; } .tx p.lead { font-size: 14px; } .tx code { font-family: "SF Mono", Menlo, monospace; font-size: 12px; background: var(--hover); padding: 0 3px; border-radius: 3px; }
+.mrk { margin-top: 6px; font-size: 12px; color: var(--dim); } .mrk.w { color: var(--warn); } .mrk .go { color: var(--blue); cursor: pointer; margin-left: 6px; } .mrk .go:hover { text-decoration: underline; }
+.bars i { display: block; height: 9px; border-radius: 3px; margin: 6px 0; background: linear-gradient(90deg, var(--widget-border), var(--hover), var(--widget-border)); background-size: 200% 100%; animation: shimmer 2s infinite linear; } @keyframes shimmer { to { background-position: -200% 0; } }
+.foot { height: 36px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; }
+.segs { display: flex; gap: 2px; flex: 1; min-width: 0; } .seg { flex: 1; max-width: 18px; height: 14px; display: flex; align-items: center; cursor: pointer; } .seg i { display: block; width: 100%; height: 3px; border: 1px solid var(--widget-border); } .seg.f i { background: var(--focus); border-color: var(--focus); } .seg.n i { border-style: dotted; border-color: var(--dim); } .seg.w i { animation: pulse 1.2s infinite; }
+.btn { height: 26px; padding: 0 12px; border-radius: 2px; background: var(--status); color: #fff; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .btn:hover { filter: brightness(1.15); } .btn.sec { background: var(--btn2); color: var(--fg); } .btn[disabled] { opacity: .45; pointer-events: none; }
+.btn.dimn { background: var(--btn2); color: var(--dim); }
+.cover { flex: 1; min-height: 0; padding: 12px 28px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; } .cover h3 { margin: 0; font-size: 15px; } .cover .d { color: var(--dim); } .cover .q { font-style: italic; }
+.cover .act { margin-top: auto; display: flex; align-items: center; gap: 10px; } .cover .act .sp { flex: 1; } .cover .btns { display: flex; gap: 10px; margin-top: auto; }
+.mini { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; font-size: 12px; white-space: nowrap; overflow: hidden; } .mini .ttlm { color: var(--dim); overflow: hidden; text-overflow: ellipsis; } .mini .place { margin-left: auto; color: var(--dim); }
+#cg.narrow .sbody { flex-direction: column; } #cg.narrow .codewrap { flex: none; height: 142px; } #cg.narrow .textpane { width: auto; max-width: none; min-width: 0; flex: 1; border-left: 0; border-top: 1px solid var(--border); } #cg.narrow .tgrip { display: none; }
+#cg.narrow .sh .loc, #cg.narrow .sh .via { display: none; } #cg.narrow .cover { padding: 8px 16px; }
+
+/* overlays */
+.overlay { position: absolute; inset: 0; z-index: 30; background: var(--bg); display: none; } .overlay.on { display: block; }
+.term { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.6; padding: 20px 28px; white-space: pre-wrap; color: var(--fg); } .term .dim { color: var(--dim); } .term .btn { margin-top: 16px; font-family: inherit; }
+.toast { position: absolute; right: 16px; bottom: 16px; width: 380px; background: var(--widget); border: 1px solid var(--widget-border); box-shadow: 0 2px 10px #0006; padding: 10px 12px; font-size: 12px; z-index: 40; display: none; } .toast.on { display: block; } .toast .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+#tip { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); background: #000d; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; z-index: 99; display: none; } #tip.on { display: block; }
+#menu { position: absolute; background: var(--widget); border: 1px solid var(--widget-border); box-shadow: 0 2px 10px #0006; z-index: 50; min-width: 190px; padding: 4px 0; display: none; font-size: 12px; } #menu.on { display: block; } #menu .it { padding: 4px 16px; cursor: pointer; display: flex; gap: 8px; } #menu .it:hover { background: var(--sel-active); color: #fff; } #menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+#modal { position: fixed; inset: 0; background: #0006; z-index: 60; display: none; } #modal.on { display: flex; justify-content: center; padding-top: 80px; }
+#modal .box { width: 560px; height: fit-content; background: var(--widget); border: 1px solid var(--widget-border); box-shadow: 0 4px 18px #0008; } #modal .hd { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--dim); } #modal .it { padding: 6px 12px; cursor: pointer; display: flex; gap: 12px; } #modal .it:hover { background: var(--sel-active); color: #fff; } #modal .it .d { color: var(--dim); margin-left: auto; }
+.end { flex: 1; padding: 12px 28px; display: flex; flex-direction: column; gap: 8px; } .end h3 { margin: 0; font-size: 15px; } .end .btns { display: flex; gap: 10px; margin-top: auto; padding-bottom: 8px; }
+
+/* demo strip */
+#strip { height: 44px; background: #111; color: #ddd; display: flex; align-items: center; gap: 18px; padding: 0 12px; font-size: 12px; flex: none; overflow-x: auto; white-space: nowrap; }
+#strip .g { display: flex; align-items: center; gap: 6px; } #strip b { color: #888; font-weight: 400; text-transform: uppercase; font-size: 10px; letter-spacing: .5px; }
+#strip button, #strip select { background: #2d2d2d; color: #ddd; border: 1px solid #444; border-radius: 3px; padding: 2px 8px; height: 24px; font: inherit; } #strip button:hover { background: #3a3a3a; } #strip button.on { background: #0e639c; border-color: #0e639c; }
+body.rm *, body.rm *::before, body.rm *::after { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="activity">
+    <div class="a"><i class="codicon codicon-files"></i></div><div class="a"><i class="codicon codicon-search"></i></div>
+    <div class="a"><i class="codicon codicon-source-control"></i></div><div class="a on"><i class="codicon codicon-type-hierarchy"></i></div><div class="a"><i class="codicon codicon-extensions"></i></div>
+  </div>
+  <div id="side">
+    <div class="sec-title">V-NOC: Structure<span class="sp"></span><span class="ib"><i class="codicon codicon-expand-all"></i></span><span class="ib"><i class="codicon codicon-collapse-all"></i></span><span class="ib"><i class="codicon codicon-ellipsis"></i></span></div>
+    <div id="search"><i class="codicon codicon-search" style="font-size:13px"></i> Search nodes…</div>
+    <div id="panels">
+      <div class="panel active" id="pMain" data-act="toMain">
+        <div class="panel-head"><span class="t">Main</span></div>
+        <div class="focusbar"><i class="codicon codicon-target" style="font-size:14px"></i> minicart › app<span class="sp"></span><i class="codicon codicon-arrow-left" style="font-size:14px"></i> <i class="codicon codicon-close" style="font-size:14px"></i></div>
+        <div class="tree">
+          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">checkout.py</span><span class="desc">2 functions</span></div>
+          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">gateway.py</span><span class="desc">1 function</span></div>
+          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">inventory.py</span><span class="desc">3 functions</span></div>
+          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">orders.py</span><span class="desc">1 class · 2 functions</span></div>
+          <div class="row"><span class="chev"><i class="codicon codicon-chevron-right"></i></span><span class="ic k-file"><i class="codicon codicon-file"></i></span><span class="label">payments.py</span><span class="desc">2 functions</span></div>
+        </div>
+      </div>
+      <div class="panel" id="pTour" data-act="toTour" tabindex="0">
+        <div class="sash" id="sash"></div>
+        <div class="panel-head"><i class="codicon codicon-play" style="font-size:12px"></i><span class="t">Tour</span><span class="n" id="thName"></span><span class="sp"></span><span class="n" id="thPos"></span><span class="ib" data-act="closeTour" title="Close Tour"><i class="codicon codicon-close" style="font-size:14px"></i></span></div>
+        <div class="tree" id="routeList"></div>
+        <div class="tfoot" id="tfoot"></div>
+      </div>
+    </div>
+  </div>
+  <div id="cg" tabindex="-1">
+    <div id="bar">
+      <button class="ib" id="bBack" data-act="backBtn"><i class="codicon codicon-arrow-left"></i></button><span class="vr"></span>
+      <div class="chips"><span class="chip" id="chMain" data-act="toMain">Main</span><span class="chip" id="chTour" data-act="toTour"></span></div><span class="vr"></span>
+      <div class="crumbs" id="crumbs"></div><div id="agentTxt"></div>
+      <button class="ib" data-act="center" title="Centre the current stop"><i class="codicon codicon-target"></i></button>
+      <button class="ib" id="bDocs" data-act="docs" title="Docs"><i class="codicon codicon-info"></i></button>
+      <button class="ib" id="bMenu" data-act="menu"><i class="codicon codicon-ellipsis"></i></button>
+    </div>
+    <div id="mapWrap">
+      <div id="viewport"><div id="world"><svg id="edges" width="1" height="1"></svg><div id="cards"></div></div></div>
+      <div id="controls"><button data-act="zin" title="Zoom in"><i class="codicon codicon-add"></i></button><button data-act="zout" title="Zoom out"><i class="codicon codicon-remove"></i></button><button data-act="fit" title="Fit Route"><i class="codicon codicon-screen-full"></i></button></div>
+      <div id="minimap"></div>
+      <div id="docs"></div>
+    </div>
+    <div id="stage"><div class="ssash" id="ssash"></div><div id="stageIn" style="display:flex;flex-direction:column;flex:1;min-height:0"></div></div>
+    <div class="overlay" id="ovTerm"><div class="term" id="termTxt"></div></div>
+    <div class="overlay" id="ovHidden"><div style="display:flex;height:35px;background:var(--side)"><div class="mono" style="padding:9px 14px;background:var(--bg);border-top:1px solid var(--focus)">checkout.py</div></div><div class="term mono" style="padding:12px 20px;line-height:19px;color:var(--dim)">  11  def checkout_order(order: OrderRequest) -&gt; CompletedOrder:\n  12      """ID: 859e6adb-…"""\n  13      if not check_stock(order.sku, order.quantity):\n  14          raise ValueError(f"Out of stock: {order.sku}")\n  …   (you are typing in a code tab; the canvas is closed)</div>
+      <div class="toast on" id="toastHidden"><div><i class="codicon codicon-info" style="color:var(--blue)"></i> Tour of checkout_order: 10 stops, about 7 min.</div><div class="acts"><button class="btn" data-act="openTourN">Open Tour</button><button class="btn sec" data-act="notNow">Not Now</button></div></div></div>
+    <div id="menu"></div>
+  </div>
+  <div id="status"><span class="codicon codicon-source-control"></span> main<span class="sp"></span><button id="stItem" data-act="stItem"></button><span>V-NOC tour mockup</span></div>
+</div>
+<div id="strip">
+  <div class="g"><b>Theme</b><button data-s="theme">Dark+ / Light+</button></div>
+  <div class="g"><b>Agent</b><button data-s="restart">Start over</button><button data-s="all">Write all now</button>
+    <select id="spd"><option value="2000">2 s / stop</option><option value="4000" selected>4 s / stop</option><option value="12000">12 s / stop</option></select><button data-s="silent" id="bSilent">Go silent</button></div>
+  <div class="g"><b>Before the tour</b><button data-s="term">Terminal (frame 1)</button><button data-s="hidden">Canvas hidden (frame 2)</button></div>
+  <div class="g"><b>Code</b><button data-s="changed" id="bChanged">Code changed (stop 3)</button></div>
+  <div class="g"><b>Width</b><button data-s="wide" class="on" id="bWide">Wide</button><button data-s="narrow" id="bNarrow">Narrow</button></div>
+  <div class="g"><b>Reduce motion</b><button data-s="rm" id="bRm">off</button></div>
+</div>
+<div id="tip"></div>
+<div id="modal"><div class="box"><div class="hd">Open Tour</div>
+  <div class="it" data-act="openTourN"><span>checkout_order</span><span class="d">10 stops · today · you are on stop <span id="mStop">1</span></span></div>
+  <div class="it"><span>app/</span><span class="d">9 stops · yesterday · finished</span></div>
+  <div class="it"><span>reserve_stock</span><span class="d">3 stops · 12 Nov · the code changed since</span></div></div></div>
+
+<script>
+"use strict";
+const FILES = {"app/checkout.py": ["\"\"\"FileID: da94c0ec-bba5-407b-8ef9-48de20405791\"\"\"", "from vn_logger import context_logger, logger_core", "", "from app.inventory import check_stock, release_stock, reserve_stock", "from app.models import OrderRequest", "from app.orders import CompletedOrder, create_order", "from app.payments import charge_payment", "", "", "@context_logger('859e6adb-30a8-48eb-ae59-0976b9b9d25a')", "def checkout_order(order: OrderRequest) -> CompletedOrder:", "    \"\"\"ID: 859e6adb-30a8-48eb-ae59-0976b9b9d25a\"\"\"", "    if not check_stock(order.sku, order.quantity):", "        raise ValueError(f\"Out of stock: {order.sku}\")", "", "    reserve_stock(order.sku, order.quantity)", "", "    try:", "        transaction_id = charge_payment(order)", "    except TimeoutError:", "        cancel_checkout(order)", "        raise", "", "    return create_order(order, transaction_id)", "", "", "@context_logger('160580fd-4a9d-4dd0-882a-b494388e2894')", "def cancel_checkout(order: OrderRequest) -> None:", "    \"\"\"ID: 160580fd-4a9d-4dd0-882a-b494388e2894\"\"\"", "    release_stock(order.sku, order.quantity)"], "app/inventory.py": ["\"\"\"FileID: fd425a3e-9aa9-4bb3-82f8-66ff7dc8a280\"\"\"", "from vn_logger import context_logger, logger_core", "", "LOW_STOCK_THRESHOLD = 2", "", "_STOCK = {", "    \"DOCK-01\": 3,", "}", "", "", "@context_logger('b47e48c0-a645-441a-be45-32751c682a94')", "def check_stock(sku: str, quantity: int) -> bool:", "    \"\"\"ID: b47e48c0-a645-441a-be45-32751c682a94\"\"\"", "    available = _STOCK.get(sku, 0)", "    return available >= quantity", "", "", "@context_logger('8a9cc864-99c6-4f9f-ae62-96c969bd2e34')", "def reserve_stock(sku: str, quantity: int) -> None:", "    \"\"\"ID: 8a9cc864-99c6-4f9f-ae62-96c969bd2e34\"\"\"", "    if not check_stock(sku, quantity):", "        raise ValueError(f\"Not enough stock for {sku}\")", "", "    _STOCK[sku] -= quantity", "    remaining = _STOCK[sku]", "", "    if remaining <= LOW_STOCK_THRESHOLD:", "        logger_core.logger.warning(f\"Only {remaining} unit(s) remaining for {sku}\")", "", "", "@context_logger('bb848a8d-9658-4096-8efd-6b9cb749bb4a')", "def release_stock(sku: str, quantity: int) -> None:", "    \"\"\"ID: bb848a8d-9658-4096-8efd-6b9cb749bb4a\"\"\"", "    _STOCK[sku] = _STOCK.get(sku, 0) + quantity"], "app/payments.py": ["\"\"\"FileID: 22030937-af9b-47ef-9c67-4ca21bf605d9\"\"\"", "from vn_logger import context_logger", "", "from app.gateway import send_charge", "", "@context_logger('b3e1bc9f-388c-48fc-b8db-6607df51ad58')", "def retry_charge(order, max_attempts=2):", "    \"\"\"ID: 7a4e1aac-0b78-4f2c-b532-dc4dfef80dee\"\"\"", "    for attempt in range(max_attempts):", "        try:", "            return send_charge(", "                order.total,", "                order.order_id", "            )", "        except TimeoutError:", "            if attempt == max_attempts - 1:", "                raise", "", "@context_logger('b3e1bc9f-388c-48fc-b8db-6607df51ad58')", "def charge_payment(order):", "    \"\"\"ID: b3e1bc9f-388c-48fc-b8db-6607df51ad58\"\"\"", "  ", "    return retry_charge(order)"], "app/orders.py": ["\"\"\"FileID: 9a1d2f0c-f274-409c-bf93-87eb2de3688c\"\"\"", "from dataclasses import dataclass", "", "from vn_logger import context_logger", "", "from app.models import OrderRequest", "", "_ORDERS: dict[str, \"CompletedOrder\"] = {}", "", "", "@dataclass", "class CompletedOrder:", "    \"\"\"ID: 9c135a57-76e1-4451-b661-8ce37c051c85\"\"\"", "    order_id: str", "    sku: str", "    quantity: int", "    total: float", "    customer: str", "    transaction_id: str", "", "", "@context_logger('6932df08-3fee-42eb-bf1f-f9192f62f0d2')", "def create_order(order: OrderRequest, transaction_id: str) -> CompletedOrder:", "    \"\"\"ID: 6932df08-3fee-42eb-bf1f-f9192f62f0d2\"\"\"", "    completed = CompletedOrder(", "        order_id=order.order_id,", "        sku=order.sku,", "        quantity=order.quantity,", "        total=order.total,", "        customer=order.customer,", "        transaction_id=transaction_id,", "    )", "    _ORDERS[order.order_id] = completed", "    return completed", "", "", "def hello():", "    \"\"\"ID: 6f0fb0b8-580a-485b-97bb-541407c0d80b\"\"\"", "    pass", "# hello"]};
+const STOPS = [
+  { name:"checkout_order", kind:"function", level:0, parent:null, mode:"full", file:"app/checkout.py", s:11, e:24, via:null, col:0, row:0,
+    intro:"checkout_order turns an order request into a completed order: it holds the stock, takes the money, and records the sale, in that order.",
+    blocks:[ {s:11,e:16,focus:"Check the stock, then hold it",text:"Nothing is charged until the items are set aside. `check_stock` only looks; `reserve_stock` takes the units out of the count, so a second buyer cannot get them while this payment runs."},
+             {s:18,e:24,focus:"Charge, and give the stock back on a timeout",text:"If the payment gateway times out, `cancel_checkout` returns the reserved units and the error goes on to the caller. Only a charge that worked reaches `create_order`, which needs its transaction id."} ] },
+  { name:"check_stock", kind:"function", level:1, parent:0, mode:"full", file:"app/inventory.py", s:12, e:15, via:13, col:1, row:0,
+    intro:"check_stock answers one question: are there at least `quantity` units of this SKU? An unknown SKU counts as zero. It reads and never changes the stock.", blocks:[] },
+  { name:"reserve_stock", kind:"function", level:1, parent:0, mode:"full", file:"app/inventory.py", s:19, e:28, via:16, col:1, row:1, docs:1, out:1,
+    intro:"reserve_stock takes units out of the available count, so that nobody else can buy them.",
+    blocks:[ {s:19,e:22,focus:"Refuse what is not there",text:"It checks the stock again by itself. `checkout_order` already did, but a caller that skips the check must not push the count below zero."},
+             {s:24,e:28,focus:"Take the units, warn when few are left",text:"The count drops at once; there is no separate \"reserved\" number. With `LOW_STOCK_THRESHOLD` (2) or fewer left it logs a warning and carries on: low stock is news, not an error."} ] },
+  { name:"check_stock", kind:"function", level:2, parent:2, mode:"contextual", file:"app/inventory.py", s:12, e:15, via:21, first:1, col:2, row:1,
+    intro:"Called again here: reserve_stock does not trust its caller to have checked.", blocks:[] },
+  { name:"charge_payment", kind:"function", level:1, parent:0, mode:"full", file:"app/payments.py", s:20, e:23, via:19, col:1, row:2,
+    intro:"charge_payment is the name the rest of the app uses for \"take the money\". It only hands the order to `retry_charge`, so the retry rule can change without touching checkout.", blocks:[] },
+  { name:"retry_charge", kind:"function", level:2, parent:4, mode:"full", file:"app/payments.py", s:7, e:17, via:23, col:2, row:2, out:1,
+    intro:"retry_charge sends the charge to the gateway, and tries once more if the gateway times out.",
+    blocks:[ {s:7,e:14,focus:"Send the charge, up to two times",text:"Each attempt calls `send_charge` with the order's total and id. The first one that works returns the transaction id, and that ends the loop."},
+             {s:15,e:17,focus:"Give up only on the last attempt",text:"A timeout is swallowed unless it was the last attempt. Then it is raised again, and `checkout_order`'s `except` gives the stock back."} ] },
+  { name:"cancel_checkout", kind:"function", level:1, parent:0, mode:"full", file:"app/checkout.py", s:28, e:30, via:21, col:1, row:3,
+    intro:"cancel_checkout undoes the one thing `checkout_order` did before charging: it gives the reserved units back.", blocks:[] },
+  { name:"release_stock", kind:"function", level:2, parent:6, mode:"full", file:"app/inventory.py", s:32, e:34, via:30, col:2, row:3,
+    intro:"release_stock adds the units back to the count. A SKU that is not in the table starts from zero, so giving stock back never fails.", blocks:[] },
+  { name:"create_order", kind:"function", level:1, parent:0, mode:"full", file:"app/orders.py", s:23, e:34, via:24, col:1, row:4,
+    intro:"create_order writes down the finished sale and returns it.",
+    blocks:[ {s:23,e:32,focus:"Copy the request, add the transaction id",text:"The completed order is the request's fields plus the id the payment returned. Nothing is computed again here: the total is the one the customer sent."},
+             {s:33,e:34,focus:"Keep it in memory, by order id",text:"`_ORDERS` is a dict in the module. Orders are lost when the app restarts, and a second order with the same id replaces the first."} ] },
+  { name:"CompletedOrder", kind:"class", level:2, parent:8, mode:"full", file:"app/orders.py", s:12, e:19, via:25, degraded:true, col:2, row:4,
+    intro:"CompletedOrder is a class in app/orders.py.",
+    blocks:[ {s:12,e:15,focus:"Lines 12 to 15",text:""}, {s:16,e:19,focus:"Lines 16 to 19",text:""} ] },
+];
+const N = STOPS.length, TOTAL_STEPS = 20, ROOT = "checkout_order";
+const base = f => f.split("/").pop();
+const nSteps = i => STOPS[i].blocks.length ? 1 + STOPS[i].blocks.length : 1;
+const stepTitle = (i, j) => j === 0 && STOPS[i].blocks.length ? "what it is for" : (STOPS[i].blocks[j - (STOPS[i].blocks.length ? 1 : 0)] || {}).focus || "what it is for";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const ic = n => `<i class="codicon codicon-${n}"></i>`;
+const kindIc = k => k === "class" ? `<span class="k-class">${ic("symbol-class")}</span>` : `<span class="k-function">${ic("symbol-method")}</span>`;
+const md = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+const fresh = () => ({ place: { at: "cover" }, seen: new Set(), back: [], written: new Set(), writing: 0, agent: "writing", silent: false, rowFocus: 0 });
+const S = Object.assign(fresh(), { ctx: "tour", tourOpen: true, changed: false, folded: false, userH: null, textW: null, narrow: false, minimap: false, docs: false,
+  pre: null, speed: 4000, light: false, rm: false, hl: null, cam: { tour: null, main: null }, overCode: false });
+
+/* ---------- derived ---------- */
+const here = i => S.place.at === "step" && S.place.stop === i;
+const isWritten = i => S.written.has(i);
+const agentLive = () => S.agent === "writing" || S.agent === "stopping";
+function mark(i) { if (here(i)) return isWritten(i) ? "●" : "◌"; if (S.seen.has(i)) return "✓"; return isWritten(i) ? "○" : "◌"; }
+function rword(i, long) {
+  if (S.writing === i && (S.agent === "writing" || S.agent === "stopping")) return "writing…";
+  if (STOPS[i].degraded && isWritten(i)) return long ? "fallback" : "⚠ fallback";
+  if (i === 2 && S.changed && isWritten(i)) return "changed";
+  if (STOPS[i].first != null && isWritten(i)) return long ? `⇢ explained at ${STOPS[i].first + 1}` : `⇢ ${STOPS[i].first + 1}`;
+  return "";
+}
+const curStop = () => S.place.at === "step" ? S.place.stop : null;
+const chain = i => { const c = []; for (let k = i; k != null; k = STOPS[k].parent) c.unshift(k); return c; };
+const lines = i => { const s = STOPS[i], f = FILES[s.file]; const out = []; for (let L = s.s; L <= s.e; L++) out.push([L, f[L - 1]]); return out; };
+function stepForLine(i, L) { const b = STOPS[i].blocks; for (let k = 0; k < b.length; k++) if (L >= b[k].s && L <= b[k].e) return k + 1; return 0; }
+function shownLine(i, L, txt) { return (i === 2 && S.changed && L === 22) ? '        raise ValueError(f"Insufficient stock for {sku}")' : txt; }
+
+/* ---------- navigation ---------- */
+function nextPlace(p) {
+  if (p.at === "cover") return { at: "step", stop: 0, step: 0 };
+  if (p.at === "end") return null;
+  if (p.step < nSteps(p.stop) - 1) return { at: "step", stop: p.stop, step: p.step + 1 };
+  return p.stop < N - 1 ? { at: "step", stop: p.stop + 1, step: 0 } : { at: "end" };
+}
+function prevPlace(p) {
+  if (p.at === "cover") return null;
+  if (p.at === "end") return { at: "step", stop: N - 1, step: nSteps(N - 1) - 1 };
+  if (p.step > 0) return { at: "step", stop: p.stop, step: p.step - 1 };
+  return p.stop > 0 ? { at: "step", stop: p.stop - 1, step: nSteps(p.stop - 1) - 1 } : { at: "cover" };
+}
+const same = (a, b) => a.at === b.at && a.stop === b.stop && a.step === b.step;
+function go(p, jump) {
+  if (!p) return;
+  if (jump && !same(p, S.place)) { S.back.push(S.place); if (S.back.length > 20) S.back.shift(); }
+  const prevStop = curStop();
+  S.place = p;
+  if (p.at === "step" && p.step === nSteps(p.stop) - 1) S.seen.add(p.stop);
+  S.rowFocus = p.at === "step" ? p.stop : S.rowFocus;
+  render();
+  if (p.at === "step") { if (!S.anim0) cameraEnsure(p.stop); } else if (p.at === "cover" || p.at === "end") cameraFit(true);
+}
+const next = () => { const p = nextPlace(S.place); if (S.place.at === "step" && !isWritten(S.place.stop)) return; if (p) go(p, false); };
+const prev = () => go(prevPlace(S.place), false);
+const nextStop = d => { const i = curStop(); if (i == null) { if (S.place.at === "cover" && d > 0) go({ at: "step", stop: 0, step: 0 }, false); return; } const t = i + d; if (t >= 0 && t < N) go({ at: "step", stop: t, step: 0 }, false); };
+const jumpStop = (i, j) => go({ at: "step", stop: i, step: j || 0 }, true);
+function backBtn() { if (!S.back.length) return; const p = S.back.pop(); go(p, false); }
+function exitTour() { S.ctx = "main"; S.tourOpen = false; render(); }
+function toTour() { if (!S.tourOpen) S.tourOpen = true; S.ctx = "tour"; render(); applyCam(); }
+function toMain() { if (S.ctx === "main") return; S.ctx = "main"; render(); if (!S.cam.main) cameraFit(false); else applyCam(); }
+function tip(t) { const e = $("#tip"); e.textContent = t; e.classList.add("on"); clearTimeout(tip.t); tip.t = setTimeout(() => e.classList.remove("on"), 2600); }
+const goCode = () => { const i = curStop(); if (i == null) return; const s = STOPS[i]; const p = S.place; const L = p.step > 0 || !s.blocks.length ? (s.blocks[p.step - 1] || s).s : s.s; tip(`↗ opens ${s.file} at line ${L} in an editor tab beside the canvas (not in the mockup)`); };
+
+/* ---------- fake agent ---------- */
+let clock = null, silentT = null;
+function tick() {
+  if (!agentLive()) return;
+  if (S.writing != null) { S.written.add(S.writing); S.writing = S.writing + 1 < N ? S.writing + 1 : null; }
+  if (S.agent === "stopping") { S.agent = "stopped"; S.writing = null; } else if (S.writing == null) S.agent = "complete";
+  clockSet(); render();
+}
+function clockSet() {
+  clearInterval(clock); clock = null; clearTimeout(silentT);
+  if (!agentLive()) return;
+  if (S.silent) { silentT = setTimeout(() => { if (S.agent === "writing") { S.agent = "nonews"; render(); } }, 5000); return; }
+  clock = setInterval(tick, S.speed);
+}
+function stopAgent() { if (S.agent === "writing" || S.agent === "nonews") { S.agent = "stopping"; if (!S.silent) clockSet(); else { S.silent = false; syncStrip(); clockSet(); } render(); } }
+function agentLine(kind) {
+  const w = S.written.size, wi = (S.writing ?? 0) + 1;
+  switch (S.agent) {
+    case "writing": return kind === "bar" ? `writing ${wi}/${N}` : kind === "narrow" ? `${wi}/${N}` : `writing ${wi} of ${N}`;
+    case "stopping": return `stopping: the agent finishes stop ${wi}`;
+    case "stopped": return kind === "foot" ? `stopped: ${w} of ${N} written` : `stopped at ${w} of ${N}`;
+    case "nonews": return kind === "foot" ? `no news from the agent for 5 min · ${w} of ${N} written` : "no news from the agent";
+    default: return "";
+  }
+}
+
+/* ---------- highlight ---------- */
+const KW = new Set("def class return if not raise try except for in from import as None True False pass and or else elif with".split(" "));
+function hl(line, link) {
+  const re = /("""[\s\S]*?"""|f?"[^"]*"|f?'[^']*'|#.*|[A-Za-z_]\w*|\s+|.)/g; let m, out = "", after = false;
+  while ((m = re.exec(line))) {
+    const t = m[0], e = esc(t);
+    if (/^f?["']/.test(t)) out += `<span class="str">${e}</span>`;
+    else if (t[0] === "#") out += `<span class="com">${e}</span>`;
+    else if (/^[A-Za-z_]/.test(t)) {
+      if (link && t === link.name) out += `<span class="call" data-act="jump" data-i="${link.i}" title="Stop ${link.i + 1}">${e}</span>`;
+      else if (KW.has(t)) out += `<span class="kw">${e}</span>`;
+      else if (after) out += `<span class="fn">${e}</span>`;
+      else out += e;
+      after = (t === "def" || t === "class");
+      continue;
+    } else out += e;
+    if (!/^\s+$/.test(t)) after = false;
+  }
+  return out;
+}
+
+/* ---------- sidebar ---------- */
+function renderSide() {
+  document.body.classList.toggle("noTour", !S.tourOpen);
+  $("#pMain").classList.toggle("active", S.ctx === "main"); $("#pTour").classList.toggle("active", S.ctx === "tour");
+  const cs = curStop(); $("#thName").textContent = ROOT; $("#thPos").textContent = `${cs != null ? cs + 1 : S.place.at === "end" ? N : 0} of ${N}`;
+  let h = "";
+  STOPS.forEach((s, i) => {
+    const m = mark(i), cls = [here(i) ? "here" : "", S.seen.has(i) ? "seen" : "", !isWritten(i) ? "nw" : "", S.rowFocus === i && S.ctx === "tour" && document.activeElement === $("#pTour") ? "fo" : ""].join(" ");
+    h += `<div class="row ${cls}" data-act="jump" data-i="${i}" data-hl="${i}" style="padding-left:${6 + s.level * 12}px"><span class="mk">${m}</span><span class="num">${i + 1}</span><span class="ic">${kindIc(s.kind)}</span><span class="label">${s.name}</span><span class="desc">${rword(i)}</span><span class="go ib" data-act="goCode" data-i="${i}" title="Go to Code">${ic("link-external")}</span></div>`;
+    if (here(i) && nSteps(i) > 1) for (let j = 0; j < nSteps(i); j++) h += `<div class="row srow ${S.place.step === j ? "cur" : ""}" data-act="jump" data-i="${i}" data-j="${j}" style="padding-left:${6 + s.level * 12 + 54}px"><span class="mk" style="width:14px">${S.place.step === j ? "▸" : ""}</span><span class="lab">${esc(stepTitle(i, j))}</span></div>`;
+  });
+  $("#routeList").innerHTML = h;
+  const cur = $("#routeList .row.here"); if (cur && !S.keepScroll) cur.scrollIntoView({ block: "nearest" });
+  const tf = $("#tfoot"), line = agentLine("foot");
+  if (line) tf.innerHTML = `<span>${line}</span>${S.agent === "writing" ? `<button class="stopb" data-act="stopBtn">${ic("debug-stop")} Stop</button>` : ""}`;
+  else if (S.changed) tf.innerHTML = `<span>1 stop changed since this was written</span>`; else tf.innerHTML = "";
+  tf.style.display = tf.innerHTML ? "" : "none";
+}
+
+/* ---------- bar, status ---------- */
+function renderBar() {
+  const inTour = S.ctx === "tour";
+  $("#chMain").classList.toggle("on", !inTour);
+  const ct = $("#chTour"); ct.style.display = S.tourOpen ? "" : "none"; ct.classList.toggle("on", inTour);
+  ct.title = `Tour of ${ROOT}: stop ${(curStop() ?? -1) + 1} of ${N}`;
+  ct.innerHTML = `${agentLive() ? '<span class="pdot"></span>' : ic("play")} ${ROOT} <span class="x" data-act="closeTour" title="Close Tour">${ic("close")}</span>`;
+  const b = $("#bBack"); b.disabled = !(inTour && S.back.length);
+  if (S.back.length) { const t = S.back[S.back.length - 1]; b.title = t.at === "step" ? `Back to stop ${t.stop + 1} (Alt+←)` : `Back to the ${t.at} (Alt+←)`; } else b.title = "Back";
+  const nar = S.narrow; let cr = "";
+  if (!inTour) cr = `<span class="crumb">minicart</span><span class="sep">›</span><span class="crumb last">app</span>`;
+  else {
+    const cs = curStop(), ch = cs == null ? [0] : chain(cs);
+    const list = nar ? ch.slice(-1) : ch;
+    cr = list.map((i, k) => `<span class="crumb ${cs != null && k === list.length - 1 || cs == null ? "last" : ""}" data-act="jump" data-i="${i}" data-hl="${i}">${STOPS[i].name}</span>`).join('<span class="sep">›</span>');
+    if (S.place.at === "end") cr += `<span class="sep">›</span><span class="crumb last">end</span>`;
+  }
+  $("#crumbs").innerHTML = cr;
+  const al = inTour ? agentLine(nar ? "narrow" : "bar") : "";
+  $("#agentTxt").innerHTML = al ? `${al}${S.agent === "writing" ? `<button class="stopb" data-act="stopBtn" title="Stop">${ic("debug-stop")}</button>` : ""}` : "";
+  $("#bDocs").classList.toggle("pressed", S.docs);
+  // status bar
+  const st = $("#stItem"), cs = curStop(), pos = cs != null ? cs + 1 : S.place.at === "end" ? N : 0, w = S.writing != null ? S.writing + 1 : N;
+  let t = "";
+  const sfx = S.agent === "writing" ? ` · writing ${w}/${N}` : S.agent === "stopping" ? " · stopping" : S.agent === "nonews" ? " · no news" : "";
+  if (S.tourOpen) t = `${ic("play")} Tour ${pos}/${N}${sfx}`; else if (agentLive()) t = `${ic("play")} Tour: ${ROOT} · writing ${w}/${N}`;
+  if (S.pre === "hidden") t = `${ic("play")} Tour: ${ROOT} · writing 1/${N}`;
+  st.innerHTML = t; st.style.display = t ? "" : "none";
+}
+
+/* ---------- map ---------- */
+const CW = 300, CH = 80, GX = 380, GY = 100;
+const pos = i => ({ x: STOPS[i].col * GX, y: STOPS[i].row * GY });
+function cardHTML(i) {
+  const s = STOPS[i], p = pos(i), m = mark(i), wr = rword(i, true);
+  const bcls = here(i) ? "here" : S.seen.has(i) ? "seen" : !isWritten(i) ? "nw" : "";
+  const bt = m === "✓" ? `✓${i + 1}` : m === "●" ? `●${i + 1}` : m === "◌" ? `<span class="${S.writing === i && S.agent === "writing" ? "spin" : ""}">◌</span>${i + 1}` : `${i + 1}`;
+  const meta = i === 0 ? `<span>${base(s.file)}:${s.s}</span>` : `<span>↳ line ${s.via}</span><span class="r">${base(s.file)}</span>`;
+  const left = [isWritten(i) && nSteps(i) > 1 ? `${nSteps(i)} steps` : "", s.docs ? "1 doc" : "", s.out ? `<span title="${s.out} call is not on this tour">+${s.out}</span>` : ""].filter(Boolean).join("&nbsp;&nbsp;");
+  return `<div class="tc kind-${s.kind} ${here(i) ? "here" : ""} ${!isWritten(i) ? "nw" : ""} ${S.hl === i ? "hl" : ""}" data-act="jump" data-i="${i}" data-card="${i}" style="left:${p.x}px;top:${p.y}px">
+    <div class="hd"><span class="badge ${bcls}">${bt}</span>${kindIc(s.kind)}<span class="nm">${s.name}</span><span class="ib" data-act="goCode" data-i="${i}" title="Go to Code">${ic("link-external")}</span></div>
+    <div class="meta">${meta}</div><div class="ft"><span>${left}</span><span class="r ${wr.startsWith("fallback") ? "warn" : ""}">${wr}</span></div></div>`;
+}
+function renderMap() {
+  const cards = $("#cards"), edges = $("#edges");
+  if (S.ctx === "main") {
+    const M = [["app", "folder", 0, 100, ""], ["checkout.py", "file", 380, 0, "2 functions"], ["inventory.py", "file", 380, 100, "3 functions"], ["payments.py", "file", 380, 200, "2 functions"]];
+    cards.innerHTML = M.map(([n, k, x, y, d]) => `<div class="tc kind-${k}" style="left:${x}px;top:${y}px"><div class="hd" style="padding-left:12px"><span class="k-${k}">${ic(k === "folder" ? "folder" : "file")}</span><span class="nm">${n}</span></div><div class="meta"><span>${d || "4 files"}</span></div><div class="ft"><span></span></div></div>`).join("");
+    edges.innerHTML = [0, 100, 200].map(y => `<path class="edge contain" d="M300 140 H340 V${y + 40} H380"/>`).join(""); edges.setAttribute("width", 700); edges.setAttribute("height", 300); return;
+  }
+  const cs = curStop(), path = new Set(cs != null ? chain(cs).slice(1) : []);
+  let e = ""; STOPS.forEach((s, i) => { if (s.parent == null) return; const a = pos(s.parent), b = pos(i), x1 = a.x + CW, y1 = a.y + 40, x2 = b.x, y2 = b.y + 40, mx = x1 + 40;
+    e += `<path class="edge ${path.has(i) ? "heavy" : ""}" d="M${x1} ${y1} H${mx} V${y2} H${x2}"/>`; });
+  edges.innerHTML = e; edges.setAttribute("width", 2 * GX + CW); edges.setAttribute("height", 4 * GY + CH);
+  cards.innerHTML = STOPS.map((_, i) => cardHTML(i)).join("");
+  renderMini();
+}
+function renderMini() {
+  const m = $("#minimap"); m.classList.toggle("on", S.minimap && S.ctx === "tour"); if (!m.classList.contains("on")) return;
+  m.innerHTML = `<svg viewBox="-20 -20 ${2 * GX + CW + 40} ${4 * GY + CH + 40}">${STOPS.map((_, i) => `<rect x="${pos(i).x}" y="${pos(i).y}" width="${CW}" height="${CH}" fill="${here(i) ? "var(--focus)" : "var(--widget-border)"}"/>`).join("")}</svg>`;
+}
+/* camera: S.cam[ctx] = {x,y,k} */
+const vp = () => $("#viewport").getBoundingClientRect();
+const worldSize = () => S.ctx === "main" ? { w: 680, h: 280 } : { w: 2 * GX + CW, h: 4 * GY + CH };
+function applyCam(anim) {
+  const c = S.cam[S.ctx]; if (!c) return; const w = $("#world"); w.classList.toggle("anim", !!anim && !S.rm);
+  w.style.transform = `translate(${c.x}px,${c.y}px) scale(${c.k})`;
+}
+function cameraFit(anim) {
+  const r = vp(), ws = worldSize(); if (r.width < 10) return;
+  const k = Math.min(1, (r.width - 64) / ws.w, (r.height - 64) / ws.h);
+  S.cam[S.ctx] = { k, x: (r.width - ws.w * k) / 2, y: (r.height - ws.h * k) / 2 }; applyCam(anim);
+}
+function cameraEnsure(i, force) {
+  if (S.ctx !== "tour") return; const c = S.cam.tour, r = vp(); if (!c) return cameraFit(false);
+  const p = pos(i), L = c.x + p.x * c.k, T = c.y + p.y * c.k, R = L + CW * c.k, B = T + CH * c.k, M = 24;
+  let dx = 0, dy = 0;
+  if (L < M) dx = M - L; else if (R > r.width - M) dx = r.width - M - R;
+  if (T < M) dy = M - T; else if (B > r.height - M) dy = r.height - M - B;
+  if (force || Math.abs(dx) > r.width || Math.abs(dy) > r.height) { dx = r.width / 2 - (L + CW * c.k / 2); dy = r.height / 2 - (T + CH * c.k / 2); }
+  if (dx || dy) { c.x += dx; c.y += dy; applyCam(true); }
+}
+(function mapInput() {
+  const v = $("#viewport"); let drag = null;
+  v.addEventListener("mousedown", e => { if (e.target.closest(".tc")) return; const c = S.cam[S.ctx]; if (!c) return; drag = { x: e.clientX, y: e.clientY, cx: c.x, cy: c.y }; v.classList.add("pan"); $("#world").classList.remove("anim"); });
+  window.addEventListener("mousemove", e => { if (!drag) return; const c = S.cam[S.ctx]; c.x = drag.cx + e.clientX - drag.x; c.y = drag.cy + e.clientY - drag.y; applyCam(); });
+  window.addEventListener("mouseup", () => { drag = null; v.classList.remove("pan"); });
+  v.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - vp().left, e.clientY - vp().top); }, { passive: false });
+})();
+function zoom(f, ox, oy) { const c = S.cam[S.ctx], r = vp(); if (!c) return; ox = ox ?? r.width / 2; oy = oy ?? r.height / 2; const k = Math.max(.3, Math.min(2, c.k * f)), g = k / c.k; c.x = ox - (ox - c.x) * g; c.y = oy - (oy - c.y) * g; c.k = k; applyCam(); }
+
+/* ---------- stage ---------- */
+let lastKey = "", lastStop = -1, lastStep = -1;
+function stageH() { const cg = $("#cg").getBoundingClientRect(); const def = S.narrow ? 345 : 215; const max = Math.max(cg.height * .45, S.narrow ? 360 : 0), min = 30 + 5 * 19 + 14; return Math.max(min, Math.min(max, S.userH ?? def)); }
+function foot(extra) {
+  const p = S.place, cs = p.at === "step" ? p.stop : -1, last = p.at === "step" && p.stop === N - 1 && p.step === nSteps(p.stop) - 1;
+  const segs = STOPS.map((s, i) => { const c = (S.seen.has(i) || here(i)) ? "f" : !isWritten(i) ? "n" + (S.writing === i ? " w" : "") : ""; return `<span class="seg ${c}" data-act="jump" data-i="${i}" title="${i + 1} ${s.name}"><i></i></span>`; }).join("");
+  const nwHere = p.at === "step" && !isWritten(p.stop);
+  const nextB = p.at === "cover" ? `<button class="btn" data-act="next">Start ›</button>` : nwHere ? `<button class="btn dimn" disabled>Next ◌</button>` : `<button class="btn" data-act="next">${last ? "Finish" : "Next"} ›</button>`;
+  return `<div class="foot"><div class="segs">${segs}</div><button class="btn sec" data-act="prev" ${p.at === "cover" ? "disabled" : ""}>‹ Prev</button>${nextB}</div>`;
+}
+function stageHTML() {
+  const p = S.place;
+  if (S.folded) {
+    if (p.at !== "step") return `<div class="mini">${ic("play")} <b>Tour of ${ROOT}</b><span class="place">${p.at}</span><button class="ib" data-act="prev">${ic("chevron-left")}</button><button class="ib" data-act="next">${ic("chevron-right")}</button><button class="ib" data-act="fold" title="Unfold">${ic("chevron-up")}</button></div>`;
+    const s = STOPS[p.stop], ttl = !isWritten(p.stop) ? "not written" : (p.step === 0 && s.blocks.length ? "" : (s.blocks[p.step - (s.blocks.length ? 1 : 0)] || {}).focus || "");
+    return `<div class="mini"><span style="color:var(--focus)">${isWritten(p.stop) ? "●" : "◌"}</span> ${p.stop + 1} ${kindIc(s.kind)} <b>${s.name}</b>${ttl ? `<span class="ttlm">· ${esc(ttl)}</span>` : ""}<span class="place">stop ${p.stop + 1} of ${N}${nSteps(p.stop) > 1 ? ` · ${p.step + 1} of ${nSteps(p.stop)}` : ""}</span><button class="ib" data-act="prev">${ic("chevron-left")}</button><button class="ib" data-act="next">${ic("chevron-right")}</button><button class="ib" data-act="fold" title="Unfold">${ic("chevron-up")}</button></div>`;
+  }
+  if (p.at === "cover") {
+    const w = S.written.size; const sts = S.agent === "writing" ? `◌ the agent is writing stop ${(S.writing ?? 0) + 1} of ${N} …` : S.agent === "complete" ? `✓ all ${N} stops are written` : S.agent === "stopping" ? agentLine() : S.agent === "stopped" ? `stopped: ${w} of ${N} written` : agentLine("foot");
+    return `<div class="sh"><span class="mk">${ic("play")}</span><span class="nm">Tour of ${ROOT}</span><span class="sp"></span><button class="ib" data-act="fold" title="Fold">${ic("chevron-down")}</button></div>
+      <div class="cover"><div class="d"> </div><div>${N} stops · about 7 min · ${ROOT}, what it calls, and what those call</div><div class="d">app/checkout.py · written for the code as it is at f4d6e15</div>
+      <div class="act"><span class="d">${sts}</span><span class="sp"></span><button class="btn" data-act="next">Start ›</button></div></div>`;
+  }
+  if (p.at === "end") {
+    const unseen = STOPS.map((_, i) => i).filter(i => !S.seen.has(i)), w = S.written.size;
+    const head = S.agent === "stopped" ? `End of what was written: ${w} of ${N} stops.` : `${N} stops · ${TOTAL_STEPS} steps · ${unseen.length ? `${unseen.length} not seen` : "all seen"}`;
+    const b1 = unseen.length ? `<button class="btn" data-act="jump" data-i="${unseen[0]}">Go to the first one I skipped</button>` : `<button class="btn sec" data-act="backLast">‹ Back to the last step</button>`;
+    return `<div class="sh"><span class="mk">✓</span><span class="nm">End of the tour of ${ROOT}</span><span class="sp"></span><button class="ib" data-act="fold" title="Fold">${ic("chevron-down")}</button></div>
+      <div class="end"><div style="margin-top:6px">${head}</div><div class="btns">${unseen.length ? `<button class="btn sec" data-act="backLast">‹ Back to the last step</button>` : b1}${unseen.length ? b1.replace('class="btn"', 'class="btn sec"') : ""}<button class="btn sec" data-act="again">Start Again</button><button class="btn" data-act="closeTour">Close Tour</button></div></div>`;
+  }
+  const i = p.stop, s = STOPS[i], wr = isWritten(i), nb = s.blocks.length, blk = nb && p.step > 0 ? s.blocks[p.step - 1] : null;
+  const via = s.via ? `<span class="via" data-act="jump" data-i="${s.parent}" data-j="${stepForLine(s.parent, s.via)}">${ic("call-outgoing")}called on line ${s.via}</span>` : "";
+  const place = `stop ${i + 1} of ${N}${nSteps(i) > 1 && wr ? ` · ${p.step + 1} of ${nSteps(i)}` : ""}`;
+  const head = `<div class="sh ${wr ? "" : "nw"}"><span class="mk">${wr ? "●" : "◌"}</span><span>${i + 1}</span>${kindIc(s.kind)}<span class="nm">${s.name}</span><span class="loc" data-act="goCode" title="Go to Code">${base(s.file)}:${s.s}</span>${via}<span class="sp"></span><span class="place">${place}</span><button class="ib" data-act="goCode" title="Go to Code">${ic("link-external")}</button><button class="ib" data-act="fold" title="Fold (.)">${ic("chevron-down")}</button></div>`;
+  // code
+  const mode = !wr ? "plain" : s.mode === "contextual" ? "dim" : !nb ? "lit" : p.step === 0 ? "intro" : "block";
+  const links = {}; STOPS.forEach((c, k) => { if (c.parent === i) links[c.via] = { name: c.name, i: k }; });
+  const code = lines(i).map(([L, t], idx) => {
+    t = shownLine(i, L, t); const inB = blk && L >= blk.s && L <= blk.e;
+    const cls = mode === "lit" || inB ? "lit" : mode === "dim" || mode === "block" ? "dim" : "";
+    return `<div class="ln ${cls} ${mode === "intro" && idx === 0 ? "mark1" : ""} ${i === 2 && S.changed && L === 22 ? "edited" : ""}" data-L="${L}"><span class="n">${L}</span><span class="b"></span><span class="t">${hl(t, links[L])}</span></div>`;
+  }).join("");
+  // text
+  let tx;
+  if (!wr) {
+    const msg = S.writing === i && agentLive() ? "The agent is writing this stop. You can read the code meanwhile." : S.agent === "stopped" ? "Not written: the tour was stopped here. Ask the agent to continue it." : S.agent === "nonews" ? "Not written. The agent may have stopped: look at its terminal, or ask it to continue the tour." : `Not written yet: the agent is on stop ${(S.writing ?? 0) + 1}.`;
+    tx = `<div class="bars"><i style="width:92%"></i><i style="width:100%"></i><i style="width:58%"></i></div><div class="mrk" style="margin-top:14px">${msg}</div>`;
+  } else {
+    const deg = s.degraded; let marks = "";
+    if (deg) marks += `<div class="mrk w">${ic("warning")} No explanation was written for these lines.</div>`;
+    if (i === 2 && S.changed) marks += `<div class="mrk">The code changed after this was written. The lines may not match.</div>`;
+    if (mode === "intro" || mode === "lit" || mode === "dim") {
+      tx = `<p class="lead">${md(s.intro)}</p>`;
+      if (s.first != null) tx += `<div class="mrk">⇢ Explained at stop ${s.first + 1}<span class="go" data-act="jump" data-i="${s.first}">[Go there]</span></div>`;
+    } else tx = `<div class="ttl">${esc(blk.focus)}</div>${blk.text ? `<p>${md(blk.text)}</p>` : ""}`;
+    tx += marks;
+  }
+  return `${head}<div class="sbody"><div class="codewrap"><div class="codepane ${i === 2 && S.changed ? "chg" : ""}" id="codepane">${code}</div><button class="more" id="more" data-act="more"></button></div>
+    <div class="textpane" ${S.textW ? `style="width:${S.textW}px"` : ""}><div class="tgrip" id="tgrip"></div><div class="tx ${S.fadeNext ? "fade" : ""}">${tx}</div>${foot()}</div></div>`;
+}
+function renderStage() {
+  const stage = $("#stage"), cg = $("#cg"), key = JSON.stringify(S.place) + (curStop() != null ? isWritten(curStop()) : "") + S.changed;
+  const old = $("#codepane"), keepTop = old ? old.scrollTop : 0;
+  S.fadeNext = key !== lastKey && lastKey !== "";
+  const showStage = S.ctx === "tour" && S.pre == null;
+  stage.style.display = showStage ? "" : "none";
+  stage.style.height = (S.folded ? 30 : stageH()) + "px"; $("#ssash").style.display = S.folded ? "none" : "";
+  $("#stageIn").innerHTML = stageHTML();
+  lastKey = key;
+  const cp = $("#codepane"); if (cp) {
+    const p = S.place, i = p.stop; let top = 0;
+    if (i === lastStop) top = keepTop;
+    const s = STOPS[i], blk = s.blocks.length && p.step > 0 ? s.blocks[p.step - 1] : null;
+    if (blk && isWritten(i) && !S.overCode) {
+      const i0 = blk.s - s.s, i1 = blk.e - s.s, h = cp.clientHeight - 14;
+      if (!(i0 * 19 >= top && (i1 + 1) * 19 <= top + h)) top = Math.max(0, (i0 - 2) * 19);
+    }
+    cp.scrollTop = top; lastStop = i; lastStep = p.step;
+    cp.addEventListener("scroll", moreChip); cp.addEventListener("mouseenter", () => S.overCode = true); cp.addEventListener("mouseleave", () => S.overCode = false); moreChip();
+    const tg = $("#tgrip"); if (tg) tg.addEventListener("mousedown", e => dragText(e));
+  } else lastStop = -1;
+}
+function moreChip() {
+  const cp = $("#codepane"), b = $("#more"); if (!cp || !b) return;
+  const lits = $$(".ln.lit", cp); const bottom = cp.scrollTop + cp.clientHeight - 7; let more = 0;
+  lits.forEach(l => { if (l.offsetTop + 19 > bottom + 1) more++; });
+  b.classList.toggle("on", more > 0); b.textContent = `▾ ${more} more lit line${more > 1 ? "s" : ""}`;
+}
+function dragText(e) { const tp = $(".textpane"), x0 = e.clientX, w0 = tp.getBoundingClientRect().width; const mv = ev => { S.textW = Math.max(320, Math.min(460, w0 - (ev.clientX - x0))); tp.style.width = S.textW + "px"; }; const up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); }; addEventListener("mousemove", mv); addEventListener("mouseup", up); e.preventDefault(); }
+$("#ssash").addEventListener("mousedown", e => { const h0 = stageH(), y0 = e.clientY; const mv = ev => { S.userH = h0 + (y0 - ev.clientY); $("#stage").style.height = stageH() + "px"; }; const up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); render(); if (curStop() != null) cameraEnsure(curStop()); }; addEventListener("mousemove", mv); addEventListener("mouseup", up); e.preventDefault(); });
+$("#sash").addEventListener("mousedown", e => { e.stopPropagation(); const pm = $("#pMain"), h0 = pm.getBoundingClientRect().height, y0 = e.clientY, tot = $("#panels").getBoundingClientRect().height; const mv = ev => { pm.style.flex = `0 0 ${Math.max(90, Math.min(tot - 90, h0 + ev.clientY - y0))}px`; }; const up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); }; addEventListener("mousemove", mv); addEventListener("mouseup", up); e.preventDefault(); });
+
+/* ---------- overlays ---------- */
+function renderPre() {
+  $("#ovTerm").classList.toggle("on", S.pre === "term"); $("#ovHidden").classList.toggle("on", S.pre === "hidden");
+  if (S.pre === "term") $("#termTxt").innerHTML = `<span class="dim">&gt; walk me through checkout_order</span>\n\n● How far should the tour of checkout_order go?\n\n  1. Only checkout_order                       1 stop    · about 1 min\n  2. And what it calls                         6 stops   · about 4 min\n  3. And what those call                      10 stops   · about 7 min\n  4. All the way down                         11 stops   · about 8 min\n\n<span class="dim">&gt; 3</span>\n\n● Tour started: checkout_order, what it calls, and what those call · 10 stops · about 7 min.\n  It is on the V-NOC canvas. Say "deeper" for more.\n\n<button class="btn" data-act="notifOpen">The agent runs: vnoc walk start  ›</button>`;
+}
+function menuOpen() {
+  const m = $("#menu"), b = $("#bMenu").getBoundingClientRect(), c = $("#cg").getBoundingClientRect();
+  m.innerHTML = `<div class="it" data-act="fit">Fit Route</div><div class="it" data-act="mini">${S.minimap ? "Hide" : "Show"} Minimap</div><hr><div class="it" data-act="again">Start Again</div><div class="it" data-act="openModal">Open Tour…</div><div class="it" data-act="closeTour">Close Tour</div>`;
+  m.style.left = Math.min(b.left - c.left, c.width - 200) + "px"; m.style.top = b.bottom - c.top + 2 + "px"; m.classList.add("on");
+}
+function renderDocs() { const d = $("#docs"), i = curStop(); d.classList.toggle("on", S.docs && S.ctx === "tour"); if (i == null) { d.innerHTML = `<h4>Docs</h4><p>Nothing selected.</p>`; return; } d.innerHTML = `<h4>Docs · ${STOPS[i].name}</h4><p>${i === 2 ? "A doc someone already wrote for this node: <i>“Stock is one number per SKU; there is no separate reserved count.”</i>" : "No doc on this node yet."}</p><p style="color:var(--dim)">(static) The panel follows the current stop, so a doc and the tour's sentence can be read side by side.</p>`; }
+
+/* ---------- render ---------- */
+function render() {
+  renderSide(); renderBar(); renderMap(); renderStage(); renderPre(); renderDocs();
+  $("#mStop").textContent = (curStop() ?? 0) + 1;
+  $("#cg").classList.toggle("narrow", S.narrow);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, i = +el.dataset.i, j = el.dataset.j != null ? +el.dataset.j : 0;
+  if (a !== "menu") $("#menu").classList.remove("on");
+  const swallow = ["jump", "goCode", "closeTour", "stopBtn"].includes(a);
+  if (a === "toMain" || a === "toTour") { if (e.target.closest("[data-act]:not([data-act=toMain]):not([data-act=toTour])") !== el && e.target.closest("[data-act]") !== el) return; }
+  switch (a) {
+    case "jump": if (S.ctx !== "tour") { S.ctx = "tour"; S.tourOpen = true; } if (S.place.at === "step" && S.place.stop === i && (el.dataset.j == null || S.place.step === j)) { render(); applyCam(); break; } S.keepScroll = el.closest("#routeList") != null; go({ at: "step", stop: i, step: j }, true); S.keepScroll = false; break;
+    case "next": next(); break; case "prev": prev(); break;
+    case "backBtn": case "backLast": a === "backLast" ? go(prevPlace(S.place), false) : backBtn(); break;
+    case "toMain": toMain(); break; case "toTour": toTour(); break;
+    case "closeTour": exitTour(); break; case "stopBtn": stopAgent(); break;
+    case "fold": S.folded = !S.folded; render(); if (curStop() != null) cameraEnsure(curStop()); break;
+    case "goCode": if (!isNaN(i)) { go({ at: "step", stop: i, step: 0 }, true); } goCode(); break;
+    case "center": if (curStop() != null) cameraEnsure(curStop(), true); break;
+    case "fit": cameraFit(true); break; case "zin": zoom(1.2); break; case "zout": zoom(1 / 1.2); break;
+    case "docs": S.docs = !S.docs; render(); break;
+    case "menu": e.stopPropagation(); $("#menu").classList.contains("on") ? $("#menu").classList.remove("on") : menuOpen(); break;
+    case "mini": S.minimap = !S.minimap; render(); break;
+    case "again": S.place = { at: "cover" }; S.seen = new Set(); S.back = []; render(); cameraFit(true); break;
+    case "more": { const cp = $("#codepane"); cp.scrollTop += cp.clientHeight - 20; break; }
+    case "openModal": $("#modal").classList.add("on"); break;
+    case "openTourN": $("#modal").classList.remove("on"); S.pre = null; toTour(); render(); cameraFit(false); break;
+    case "notNow": $("#toastHidden").classList.remove("on"); break;
+    case "notifOpen": S.pre = null; S.ctx = "tour"; S.tourOpen = true; restart(); break;
+    case "stItem": if (S.pre === "hidden") { S.pre = null; } toTour(); render(); cameraFit(false); break;
+  }
+});
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") $("#modal").classList.remove("on"); });
+document.addEventListener("click", e => { if (!e.target.closest("#menu,#bMenu")) $("#menu").classList.remove("on"); });
+document.addEventListener("dblclick", e => { const r = e.target.closest("#routeList .row:not(.srow)"); if (r) goCode(); });
+document.addEventListener("mouseover", e => { const el = e.target.closest("[data-hl]"); const n = el ? +el.dataset.hl : null; if (n !== S.hl) { S.hl = n; $$("[data-card]").forEach(c => c.classList.toggle("hl", +c.dataset.card === n && !c.classList.contains("here"))); } });
+$("#cg").addEventListener("mousedown", () => { if (!document.activeElement.closest("#cg")) $("#cg").focus(); });
+$("#pTour").addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { S.rowFocus = Math.max(0, Math.min(N - 1, S.rowFocus + (e.key === "ArrowDown" ? 1 : -1))); renderSide(); const r = $$("#routeList .row:not(.srow)")[S.rowFocus]; r && r.classList.add("fo") && r.scrollIntoView({ block: "nearest" }); e.preventDefault(); e.stopPropagation(); }
+  else if (e.key === "Enter") { S.keepScroll = true; go({ at: "step", stop: S.rowFocus, step: 0 }, true); S.keepScroll = false; e.stopPropagation(); }
+});
+$("#pTour").addEventListener("blur", () => $$("#routeList .fo").forEach(r => r.classList.remove("fo")));
+document.addEventListener("keydown", e => {
+  if (S.ctx !== "tour" || S.pre || e.target.closest("#pTour") || e.target.closest("select")) return;
+  const k = e.key, p = S.place; let used = true;
+  if (k === "ArrowRight" || k === " ") { p.at === "end" ? 0 : next(); }
+  else if (k === "ArrowLeft" && e.altKey) backBtn(); else if (k === "ArrowLeft") prev();
+  else if (k === "ArrowDown") nextStop(1); else if (k === "ArrowUp") nextStop(-1);
+  else if (k === "Home") go({ at: "cover" }, false); else if (k === "End") go({ at: "end" }, false);
+  else if (k === "Enter" && (e.metaKey || e.ctrlKey)) goCode();
+  else if (k === "Enter") { if (p.at === "cover") next(); else if (p.at === "end") exitTour(); else used = false; }
+  else if (k === "Escape") { if (S.folded) { S.folded = false; render(); } else exitTour(); }
+  else if (k === ".") { S.folded = !S.folded; render(); if (curStop() != null) cameraEnsure(curStop()); }
+  else used = false;
+  if (used) e.preventDefault();
+});
+
+/* ---------- demo strip ---------- */
+function syncStrip() { $("#bSilent").classList.toggle("on", S.silent); $("#bChanged").classList.toggle("on", S.changed); $("#bWide").classList.toggle("on", !document.body.classList.contains("narrowW")); $("#bNarrow").classList.toggle("on", document.body.classList.contains("narrowW")); $("#bRm").textContent = S.rm ? "on" : "off"; $("#bRm").classList.toggle("on", S.rm); }
+function restart() { Object.assign(S, fresh()); S.folded = false; clockSet(); render(); S.cam.tour = null; requestAnimationFrame(() => cameraFit(false)); syncStrip(); }
+$("#strip").addEventListener("click", e => {
+  const b = e.target.closest("[data-s]"); if (!b) return; const a = b.dataset.s;
+  if (a === "theme") { S.light = !S.light; document.body.classList.toggle("light", S.light); }
+  else if (a === "restart") { S.pre = null; S.ctx = "tour"; S.tourOpen = true; restart(); }
+  else if (a === "all") { for (let i = 0; i < N; i++) S.written.add(i); S.writing = null; if (S.agent !== "stopped") S.agent = "complete"; S.silent = false; clockSet(); render(); }
+  else if (a === "silent") { S.silent = !S.silent; if (!S.silent && S.agent === "nonews") S.agent = "writing"; clockSet(); render(); }
+  else if (a === "term") { S.pre = "term"; S.ctx = "tour"; render(); }
+  else if (a === "hidden") { $("#toastHidden").classList.add("on"); S.pre = "hidden"; render(); }
+  else if (a === "changed") { S.changed = !S.changed; render(); }
+  else if (a === "wide" || a === "narrow") { document.body.classList.toggle("narrowW", a === "narrow"); }
+  else if (a === "rm") { S.rm = !S.rm; document.body.classList.toggle("rm", S.rm); }
+  syncStrip();
+});
+$("#spd").addEventListener("change", e => { S.speed = +e.target.value; clockSet(); });
+new ResizeObserver(() => { const n = $("#cg").getBoundingClientRect().width < 640; if (n !== S.narrow) { S.narrow = n; render(); } else { $("#stage").style.height = (S.folded ? 30 : stageH()) + "px"; } if (curStop() != null && S.ctx === "tour") cameraEnsure(curStop()); }).observe($("#cg"));
+
+render(); clockSet(); requestAnimationFrame(() => { cameraFit(false); $("#cg").focus(); });
+</script>
+</body>
+</html>

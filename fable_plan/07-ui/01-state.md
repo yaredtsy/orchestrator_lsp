@@ -190,4 +190,4 @@ user one click.
 5. `retainContextWhenHidden: true` is a convenience, not a storage layer. The canvas must still come back correctly from `getState()` alone. Test it by
    reloading the window (*Developer: Reload Window*), which destroys every webview.
 
-Next: [`02-design.md`](02-design.md)
+Next: [`ui-redesign/`](../../ui-redesign/README.md) — the new design and `mockup.html`

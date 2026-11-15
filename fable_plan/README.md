@@ -79,7 +79,7 @@ V-NOC
 │   │
 │   ├── UI ──────────────────────────────────────── 07-ui/
 │   │   ├── state                     who owns what, how it flows
-│   │   └── design                    sidebar · canvas · node card · doc panel
+│   │   └── design                    moved → ../ui-redesign/ (new design + mockup.html)
 │   │
 │   └── git and release ─────────────────────────── 11-git-and-release/
 │       ├── git workflow              trunk · squash · PR titles · release-please · the tag is the version
