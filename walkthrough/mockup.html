@@ -16,7 +16,7 @@
   --hover: #2a2d2e; --btn2: #3a3d41; --blue: #3794ff; --err: #f48771; --warn: #cca700; --toolbar-hover: #5a5d5e50;
   --folder: #dcb67a; --file: #75beff; --class: #ee9d28; --function: #b180d7; --status: #007acc; --status-fg: #fff;
   --code-kw: #569cd6; --code-str: #ce9178; --code-com: #6a9955; --code-fn: #dcdcaa; --dot-grid: #333;
-  --lit: #ffffff14; --panel: #1e1e1e;
+  --lit: #ffffff14; --panel: #1e1e1e; --accent: #4ec9b0;
 }
 body.light {
   --bg: #ffffff; --side: #f3f3f3; --activity: #2c2c2c; --border: #d4d4d4; --fg: #3b3b3b; --dim: #717171;
@@ -24,7 +24,7 @@ body.light {
   --hover: #e8e8e8; --btn2: #e0e0e0; --blue: #0066bf; --err: #e51400; --warn: #bf8803; --toolbar-hover: #b8b8b850;
   --folder: #b8860b; --file: #1a7fc4; --class: #c27a05; --function: #8250c8;
   --code-kw: #0000ff; --code-str: #a31515; --code-com: #008000; --code-fn: #795e26; --dot-grid: #e2e2e2;
-  --lit: #fdff0033; --panel: #ffffff;
+  --lit: #fdff0033; --panel: #ffffff; --accent: #0f8a76;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -165,6 +165,24 @@ body.narrowW #app { grid-template-columns: 48px 300px 560px; }
 #cg.narrow .sbody { flex-direction: column; } #cg.narrow .codewrap { flex: none; height: 142px; } #cg.narrow .textpane { width: auto; max-width: none; min-width: 0; flex: 1; border-left: 0; border-top: 1px solid var(--border); } #cg.narrow .tgrip { display: none; }
 #cg.narrow .sh .loc, #cg.narrow .sh .via { display: none; } #cg.narrow .cover { padding: 8px 16px; }
 
+/* side trips */
+#stage.trip { --focus: var(--accent); }
+.ln .q { width: 14px; flex: none; text-align: center; color: var(--accent); font-weight: 700; cursor: pointer; font-size: 11px; user-select: none; }
+.ask { flex: none; padding: 2px 12px 2px 16px; display: flex; flex-direction: column; gap: 2px; }
+.askrow { display: flex; align-items: flex-end; gap: 4px; border: 1px solid var(--widget-border); border-radius: 3px; background: var(--bg); padding: 2px 4px 2px 6px; } .askrow:focus-within { border-color: var(--accent); }
+.askrow textarea { flex: 1; resize: none; border: 0; outline: 0; background: none; color: var(--fg); font: inherit; font-size: 12px; line-height: 18px; height: 18px; min-width: 0; padding: 0; overflow: hidden; }
+.askrow textarea::placeholder { color: var(--dim); opacity: .9; } .askrow .ret { color: var(--dim); cursor: pointer; font-size: 12px; padding: 0 2px; } .askrow .ret:hover { color: var(--fg); }
+.tl { font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; line-height: 16px; } .tl.go { cursor: pointer; } .tl.go:hover { color: var(--fg); text-decoration: underline; }
+.tl b.m { color: var(--accent); font-weight: 700; margin-right: 4px; } .tl.ur { color: var(--fg); font-weight: 700; }
+.chipd { align-self: flex-start; height: 20px; border: 1px solid var(--accent); color: var(--accent); border-radius: 10px; padding: 0 10px; font-size: 11.5px; margin-bottom: 2px; } .chipd:hover { background: var(--hover); }
+.deepc { border-bottom: 1px dotted var(--accent); cursor: pointer; } .deepc:hover { color: var(--accent); }
+.qq { color: var(--dim); font-style: italic; font-size: 12px; margin-bottom: 8px; line-height: 1.45; }
+.tc.trip { border-radius: 14px; border-color: var(--accent); border-style: dashed; } .tc.trip::before { background: var(--accent); border-radius: 14px 0 0 14px; } .tc.trip.cur { outline: 2px solid var(--accent); outline-offset: -1px; border-style: solid; }
+.tc.trip .tmark { color: var(--accent); font-weight: 700; width: 30px; text-align: center; }
+.edge.trip { stroke: var(--accent); stroke-dasharray: 3 4; }
+.row.ur .label, .row.ur .lab { font-weight: 700; color: var(--fg); } .row.trow2 .mk { color: var(--accent); font-weight: 700; } .row.trow2.cur { background: var(--sel-inactive); color: var(--fg); } .pulse { animation: pulse 1.4s infinite; }
+.trow.nest { padding-left: 28px; } .blink { color: var(--blue); cursor: pointer; } .blink:hover { text-decoration: underline; }
+.sh .tripmk, .mini .tripmk { color: var(--accent); font-weight: 700; }
 /* overlays */
 .overlay { position: absolute; inset: 0; z-index: 30; background: var(--bg); display: none; } .overlay.on { display: block; }
 .term { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.6; padding: 20px 28px; white-space: pre-wrap; color: var(--fg); } .term .dim { color: var(--dim); } .term .btn { margin-top: 16px; font-family: inherit; }
@@ -241,6 +259,7 @@ body.rm *, body.rm *::before, body.rm *::after { animation: none !important; tra
 <script>
 "use strict";
 const FILES = {"app/checkout.py": ["\"\"\"FileID: da94c0ec-bba5-407b-8ef9-48de20405791\"\"\"", "from vn_logger import context_logger, logger_core", "", "from app.inventory import check_stock, release_stock, reserve_stock", "from app.models import OrderRequest", "from app.orders import CompletedOrder, create_order", "from app.payments import charge_payment", "", "", "@context_logger('859e6adb-30a8-48eb-ae59-0976b9b9d25a')", "def checkout_order(order: OrderRequest) -> CompletedOrder:", "    \"\"\"ID: 859e6adb-30a8-48eb-ae59-0976b9b9d25a\"\"\"", "    if not check_stock(order.sku, order.quantity):", "        raise ValueError(f\"Out of stock: {order.sku}\")", "", "    reserve_stock(order.sku, order.quantity)", "", "    try:", "        transaction_id = charge_payment(order)", "    except TimeoutError:", "        cancel_checkout(order)", "        raise", "", "    return create_order(order, transaction_id)", "", "", "@context_logger('160580fd-4a9d-4dd0-882a-b494388e2894')", "def cancel_checkout(order: OrderRequest) -> None:", "    \"\"\"ID: 160580fd-4a9d-4dd0-882a-b494388e2894\"\"\"", "    release_stock(order.sku, order.quantity)"], "app/inventory.py": ["\"\"\"FileID: fd425a3e-9aa9-4bb3-82f8-66ff7dc8a280\"\"\"", "from vn_logger import context_logger, logger_core", "", "LOW_STOCK_THRESHOLD = 2", "", "_STOCK = {", "    \"DOCK-01\": 3,", "}", "", "", "@context_logger('b47e48c0-a645-441a-be45-32751c682a94')", "def check_stock(sku: str, quantity: int) -> bool:", "    \"\"\"ID: b47e48c0-a645-441a-be45-32751c682a94\"\"\"", "    available = _STOCK.get(sku, 0)", "    return available >= quantity", "", "", "@context_logger('8a9cc864-99c6-4f9f-ae62-96c969bd2e34')", "def reserve_stock(sku: str, quantity: int) -> None:", "    \"\"\"ID: 8a9cc864-99c6-4f9f-ae62-96c969bd2e34\"\"\"", "    if not check_stock(sku, quantity):", "        raise ValueError(f\"Not enough stock for {sku}\")", "", "    _STOCK[sku] -= quantity", "    remaining = _STOCK[sku]", "", "    if remaining <= LOW_STOCK_THRESHOLD:", "        logger_core.logger.warning(f\"Only {remaining} unit(s) remaining for {sku}\")", "", "", "@context_logger('bb848a8d-9658-4096-8efd-6b9cb749bb4a')", "def release_stock(sku: str, quantity: int) -> None:", "    \"\"\"ID: bb848a8d-9658-4096-8efd-6b9cb749bb4a\"\"\"", "    _STOCK[sku] = _STOCK.get(sku, 0) + quantity"], "app/payments.py": ["\"\"\"FileID: 22030937-af9b-47ef-9c67-4ca21bf605d9\"\"\"", "from vn_logger import context_logger", "", "from app.gateway import send_charge", "", "@context_logger('b3e1bc9f-388c-48fc-b8db-6607df51ad58')", "def retry_charge(order, max_attempts=2):", "    \"\"\"ID: 7a4e1aac-0b78-4f2c-b532-dc4dfef80dee\"\"\"", "    for attempt in range(max_attempts):", "        try:", "            return send_charge(", "                order.total,", "                order.order_id", "            )", "        except TimeoutError:", "            if attempt == max_attempts - 1:", "                raise", "", "@context_logger('b3e1bc9f-388c-48fc-b8db-6607df51ad58')", "def charge_payment(order):", "    \"\"\"ID: b3e1bc9f-388c-48fc-b8db-6607df51ad58\"\"\"", "  ", "    return retry_charge(order)"], "app/orders.py": ["\"\"\"FileID: 9a1d2f0c-f274-409c-bf93-87eb2de3688c\"\"\"", "from dataclasses import dataclass", "", "from vn_logger import context_logger", "", "from app.models import OrderRequest", "", "_ORDERS: dict[str, \"CompletedOrder\"] = {}", "", "", "@dataclass", "class CompletedOrder:", "    \"\"\"ID: 9c135a57-76e1-4451-b661-8ce37c051c85\"\"\"", "    order_id: str", "    sku: str", "    quantity: int", "    total: float", "    customer: str", "    transaction_id: str", "", "", "@context_logger('6932df08-3fee-42eb-bf1f-f9192f62f0d2')", "def create_order(order: OrderRequest, transaction_id: str) -> CompletedOrder:", "    \"\"\"ID: 6932df08-3fee-42eb-bf1f-f9192f62f0d2\"\"\"", "    completed = CompletedOrder(", "        order_id=order.order_id,", "        sku=order.sku,", "        quantity=order.quantity,", "        total=order.total,", "        customer=order.customer,", "        transaction_id=transaction_id,", "    )", "    _ORDERS[order.order_id] = completed", "    return completed", "", "", "def hello():", "    \"\"\"ID: 6f0fb0b8-580a-485b-97bb-541407c0d80b\"\"\"", "    pass", "# hello"]};
+FILES["app/gateway.py"] = ["\"\"\"FileID: 8b53c33c-fa23-47a0-a59c-d4aec850f446\"\"\"", "from vn_logger import context_logger, logger_core", "", "# Tracks how many times each order has hit the gateway, so the demo is", "# deterministic: the first attempt for any order always times out.", "_ATTEMPTS: dict[str, int] = {}", "", "", "@context_logger('bfdab727-f72c-4156-89ac-83e3673c23fa')", "def send_charge(amount: float, order_id: str) -> str:", "    \"\"\"ID: bfdab727-f72c-4156-89ac-83e3673c23fa\"\"\"", "    attempt = _ATTEMPTS.get(order_id, 0) + 1", "    _ATTEMPTS[order_id] = attempt", "", "    if attempt == 1:", "        logger_core.logger.error(f\"Payment gateway timeout for order {order_id}\")", "        raise TimeoutError(f\"Gateway timeout for order {order_id}\")", "", "    return f\"txn_{order_id}_{attempt}\""];
 const FIX = [
   { name:"checkout_order", kind:"function", level:0, parent:null, mode:"full", file:"app/checkout.py", s:11, e:24, via:null, col:0, row:0,
     intro:"checkout_order turns an order request into a completed order: it holds the stock, takes the money, and records the sale, in that order.",
@@ -272,7 +291,7 @@ const FIX = [
     intro:"CompletedOrder is a class in app/orders.py.",
     blocks:[ {s:12,e:15,focus:"Lines 12 to 15",text:""}, {s:16,e:19,focus:"Lines 16 to 19",text:""} ] },
 ];
-let STOPS = FIX, N = 10, TOTAL_STEPS = 20, ROOT = "checkout_order", CUR = null;
+let TID = 100, STOPS = FIX, N = 10, TOTAL_STEPS = 20, ROOT = "checkout_order", CUR = null;
 const base = f => f.split("/").filter(Boolean).pop();
 const nSteps = i => STOPS[i].blocks.length ? 1 + STOPS[i].blocks.length : 1;
 const stepTitle = (i, j) => j === 0 && STOPS[i].blocks.length ? "what it is for" : (STOPS[i].blocks[j - (STOPS[i].blocks.length ? 1 : 0)] || {}).focus || "what it is for";
@@ -286,7 +305,7 @@ const fresh = () => ({ place: { at: "cover" }, seen: new Set(), back: [], writte
 function layout(st) { let mx = 0; const first = new Set(); st.forEach(s => { s.col = s.level; if (s.parent == null) s.row = 0; else if (!first.has(s.parent)) { first.add(s.parent); s.row = st[s.parent].row; } else s.row = ++mx; }); }
 const allSet = n => new Set([...Array(n).keys()]);
 function mkRec(o) {
-  const r = Object.assign({ cam: null, changed: false, opened: false, query: null, commit: "f4d6e15" }, fresh(), { writing: null, agent: "complete" }, o);
+  const r = Object.assign({ cam: null, changed: false, opened: false, query: null, commit: "f4d6e15", trips: [], tstack: [] }, fresh(), { writing: null, agent: "complete" }, o);
   r.stops.forEach(s => { if (!s.key) s.key = (s.kind === "file" || s.kind === "folder") ? s.name : base(s.file) + "::" + s.name; });
   layout(r.stops); r.n = r.stops.length; if (!o.written) r.written = allSet(r.n); return r;
 }
@@ -299,7 +318,15 @@ const T3 = mkRec({ id: 3, root: "app/", desc: "app/ and its files", started: "ye
 const T4 = mkRec({ id: 4, root: "reserve_stock", desc: "reserve_stock, only it", started: "12 Nov", opened: true, stops: stubs([["reserve_stock", "function", 0, null, "app/inventory.py"]]) });
 const T5 = mkRec({ id: 5, root: "checkout", desc: "checkout and what it calls", started: "10 Nov", stops: stubs([["checkout", "function", 0, null, "app/api.py"], ["checkout_order", "function", 1, 0, "app/checkout.py"]]) });
 T2.seen = allSet(6); T3.seen = new Set([0, 1, 2]); T3.place = { at: "step", stop: 3, step: 0 }; T4.stops[0].changed = true;
-const TOURS = [T1, T2, T3, T4, T5];
+const T6 = mkRec({ id: 6, parentTour: 1, root: "process_refund", desc: "process_refund and what it calls", started: "today 18:52", stops: stubs([["process_refund", "function", 0, null, "app/refunds.py"], ["load_order", "function", 1, 0, "app/refunds.py"], ["find_order", "function", 2, 1, "app/refunds.py"], ["check_window", "function", 1, 0, "app/refunds.py"], ["policy_days", "function", 2, 3, "app/refunds.py"], ["compute_refund", "function", 1, 0, "app/refunds.py"], ["tax_back", "function", 2, 5, "app/refunds.py"], ["fee_back", "function", 2, 5, "app/refunds.py"], ["restore_stock", "function", 1, 0, "app/refunds.py"], ["release_units", "function", 2, 8, "app/refunds.py"], ["charge_back", "function", 1, 0, "app/refunds.py"], ["gateway_refund", "function", 2, 10, "app/refunds.py"], ["notify_customer", "function", 1, 0, "app/refunds.py"], ["render_receipt", "function", 2, 12, "app/refunds.py"]]) });
+const TOURS = [T1, T2, T3, T4, T5, T6];
+const CANNED = {
+  "0.2": { q: "What if the charge fails with another error?", lit: [20, 22], title: "Only a timeout gives the stock back", text: "The `except` names `TimeoutError` and nothing else. Any other error from `charge_payment` leaves this function with the units still reserved, and nothing in the app gives them back." },
+  "2.2": { q: "What if two orders reserve the last unit at the same time?", lit: [21, 24], title: "Nothing stops two buyers", text: "The check on line 21 and the subtraction on line 24 are two separate steps on a plain dict, with no lock. Two requests can both pass the check, and the count goes below zero." },
+};
+const NOANS = { title: "No answer", text: "(the mockup has no answer for this step)" };
+const mkQ1 = () => ({ id: 1, kind: "q", host: { trip: null, stop: 0, step: 2 }, state: "ready", opened: true, askLines: [20, 22], steps: [Object.assign({}, CANNED["0.2"])] });
+T1.trips = [mkQ1()];
 function setCur(r) { CUR = r; STOPS = r.stops; N = r.n; ROOT = r.root; TOTAL_STEPS = STOPS.reduce((a, _, i) => a + nSteps(i), 0); }
 setCur(T1);
 function onT1(fn) { const p = CUR; setCur(T1); try { fn(); } finally { setCur(p); } }
@@ -313,6 +340,15 @@ Object.defineProperty(S.cam, "tour", { get() { return CUR.cam; }, set(v) { CUR.c
 const here = i => S.place.at === "step" && S.place.stop === i;
 const isWritten = i => S.written.has(i);
 const agentLive = () => S.agent === "writing" || S.agent === "stopping";
+const tripById = id => CUR.trips.find(x => x.id === id);
+const tripNow = () => { const st = CUR.tstack; if (!st.length) return null; const e = st[st.length - 1], t = tripById(e.id); if (!t) { CUR.tstack = []; return null; } return { t, e }; };
+const sameHost = (a, b) => (a.trip ?? null) === (b.trip ?? null) && a.stop === b.stop && a.step === b.step;
+const hostTrips = h => CUR.trips.filter(t => sameHost(t.host, h));
+const stopTrips = (i, kind) => CUR.trips.filter(t => t.host.trip == null && t.host.stop === i && (!kind || t.kind === kind));
+const dTaken = () => CUR.trips.some(t => t.kind === "d");
+const deepOn = i => CUR.id === 1 && i === 5 && !dTaken();
+const unread = t => t.state === "ready" && !t.opened;
+const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
 const isChanged = i => CUR.id === 1 ? (i === 2 && CUR.changed) : !!STOPS[i].changed;
 function mark(i) { if (here(i)) return isWritten(i) ? "●" : "◌"; if (S.seen.has(i)) return "✓"; return isWritten(i) ? "○" : "◌"; }
 function rword(i, long) {
@@ -320,6 +356,7 @@ function rword(i, long) {
   if (STOPS[i].degraded && isWritten(i)) return long ? "fallback" : "⚠ fallback";
   if (isChanged(i) && isWritten(i)) return "changed";
   if (STOPS[i].first != null && isWritten(i)) return long ? `⇢ explained at ${STOPS[i].first + 1}` : `⇢ ${STOPS[i].first + 1}`;
+  if (!long && CUR.trips) { const q = stopTrips(i, "q").length, d = stopTrips(i, "d").length; return [q ? `? ${q}` : "", d ? `↳ ${d}` : ""].filter(Boolean).join(" "); }
   return "";
 }
 const curStop = () => S.place.at === "step" ? S.place.stop : null;
@@ -345,7 +382,7 @@ const same = (a, b) => a.at === b.at && a.stop === b.stop && a.step === b.step;
 function go(p, jump) {
   if (!p) return;
   if (jump && !same(p, S.place)) { S.back.push(S.place); if (S.back.length > 20) S.back.shift(); }
-  const prevStop = curStop();
+  const prevStop = curStop(); CUR.tstack = [];
   S.place = p;
   if (p.at === "step" && p.step === nSteps(p.stop) - 1) S.seen.add(p.stop);
   S.rowFocus = p.at === "step" ? p.stop : S.rowFocus;
@@ -362,6 +399,81 @@ function toTour() { if (!S.tourOpen) return; S.ctx = "tour"; render(); applyCam(
 function toMain() { if (S.ctx === "main") return; S.ctx = "main"; render(); if (!S.cam.main) cameraFit(false); else applyCam(); }
 function tip(t) { const e = $("#tip"); e.textContent = t; e.classList.add("on"); clearTimeout(tip.t); tip.t = setTimeout(() => e.classList.remove("on"), 2600); }
 const goCode = () => { const i = curStop(); if (i == null) return; const s = STOPS[i]; const p = S.place; const L = p.step > 0 || !s.blocks.length ? (s.blocks[p.step - 1] || s).s : s.s; tip(`↗ opens ${s.file} at line ${L} in an editor tab beside the canvas (not in the mockup)`); };
+
+/* ---------- side trips ---------- */
+function codeOf(t) {
+  if (t.kind === "d") return { file: t.file, s: t.s, e: t.e };
+  if (t.host.trip == null) { const s = STOPS[t.host.stop]; return { file: s.file, s: s.s, e: s.e }; }
+  return codeOf(tripById(t.host.trip));
+}
+function mainHost(t) { while (t.host.trip != null) t = tripById(t.host.trip); return t.host; }
+function askTarget() {
+  const tv = tripNow();
+  if (!tv) return { host: { trip: null, stop: S.place.stop, step: S.place.step } };
+  if (tv.t.kind === "q") return { follow: tv.t };
+  return { host: { trip: tv.t.id, stop: 0, step: tv.e.step } };
+}
+function askSend(text) {
+  const tg = askTarget(), canned = (!tg.follow && tg.host.trip == null && CUR.id === 1) ? CANNED[`${tg.host.stop}.${tg.host.step}`] : null;
+  text = (text || "").trim(); if (!text && canned && !hostTrips(tg.host).some(t => t.kind === "q")) text = canned.q; if (!text) return;
+  if (tg.follow) {
+    const t = tg.follow, st = Object.assign({ q: text, pending: true, lit: null }, NOANS); t.steps.push(st); t.state = "answering";
+    setTimeout(() => { st.pending = false; t.state = "ready"; render(); }, 5000);
+  } else {
+    const h = tg.host, sp = h.trip == null ? STOPS[h.stop] : null, blk = sp && sp.blocks.length && h.step > 0 ? sp.blocks[h.step - 1] : null;
+    const t = { id: ++TID, kind: "q", host: h, state: "answering", opened: false, askLines: blk ? [blk.s, blk.e] : sp ? [sp.s, sp.e] : null, steps: [Object.assign({ q: text, lit: null }, canned ? { title: canned.title, text: canned.text, lit: canned.lit } : NOANS)] };
+    CUR.trips.push(t); setTimeout(() => { t.state = "ready"; render(); }, 5000);
+  }
+  S.askText = ""; render();
+}
+function goDeeper() {
+  if (CUR.id !== 1) return; if (dTaken()) { openTrip(CUR.trips.find(t => t.kind === "d").id); return; }
+  const t = { id: ++TID, kind: "d", name: "send_charge", file: "app/gateway.py", s: 10, e: 19, host: { trip: null, stop: 5, step: 1 }, state: "answering", opened: false, steps: [
+    { intro: true, lit: null, text: "send_charge is the payment gateway, faked for the demo: it counts the attempts per order, so the result is always the same." },
+    { lit: [10, 13], title: "Count this attempt for the order", text: "`_ATTEMPTS` remembers how many times each order id was sent. It is never cleared, so the count lasts as long as the app runs." },
+    { lit: [15, 19], title: "The first attempt always times out", text: "Attempt 1 logs an error and raises `TimeoutError`: that is what makes `retry_charge` try again. Attempt 2 returns a transaction id made of the order id and the attempt." }] };
+  CUR.trips.push(t); setTimeout(() => { t.state = "ready"; render(); }, 4000);
+  render(); const h = pos(5); cameraEnsureAt({ x: h.x + GX, y: h.y });
+}
+function openTrip(id) {
+  const t = tripById(id); if (!t) return; if (S.ctx !== "tour") S.ctx = "tour";
+  const h = mainHost(t), keep = tripNow() && t.host.trip != null && tripNow().t.id === t.host.trip;
+  if (!(S.place.at === "step" && S.place.stop === h.stop && S.place.step === h.step)) go({ at: "step", stop: h.stop, step: h.step }, false);
+  t.opened = true; CUR.tstack = keep ? [...CUR.tstack, { id, step: 0 }] : [{ id, step: 0 }]; render();
+  if (t.kind === "d") { const p = pos(t.host.stop); cameraEnsureAt({ x: p.x + GX, y: p.y }); }
+}
+function tripBack() { if (!CUR.tstack.length) return; CUR.tstack.pop(); render(); }
+function tripMove(d) { const tv = tripNow(); if (!tv) return; const n = tv.t.steps.length, k = tv.e.step + d; if (k >= 0 && k < n) { tv.e.step = k; render(); } else if (k >= n && tv.t.kind === "d") tripBack(); }
+const backLabel = t => t.host.trip == null ? `Back to stop ${t.host.stop + 1}` : `Back to ${tripById(t.host.trip).name || "the question"}`;
+const fromLabel = t => { if (t.host.trip == null) return `stop ${t.host.stop + 1} · ${STOPS[t.host.stop].name}`; const hh = mainHost(t); return `stop ${hh.stop + 1} › ${tripById(t.host.trip).name}`; };
+function askHTML(host, follow) {
+  const ts = follow ? (follow.steps.some(s => s.pending) ? [follow] : []) : hostTrips(host).slice().reverse().slice(0, 2);
+  const canned = !follow && host.trip == null && CUR.id === 1 ? CANNED[`${host.stop}.${host.step}`] : null;
+  const sug = canned && !hostTrips(host).some(t => t.kind === "q") ? canned.q : "";
+  const ph = follow ? "Ask a follow-up…" : sug ? sug : "Ask about these lines…";
+  const dp = !follow && host.trip == null && CUR.id === 1 && host.stop === 5 && host.step === 1 && !dTaken();
+  const lines = ts.map(t => { const ans = t.state === "answering", last = follow ? follow.steps[follow.steps.length - 1].q : t.steps[0].q;
+    return `<div class="tl ${ans ? "" : "go"} ${unread(t) ? "ur" : ""}" ${ans ? "" : `data-act="openTrip" data-t="${t.id}"`}>${t.kind === "q" ? `<b class="m">?</b>${esc(cut(last, 34))}` : `<b class="m">↳</b>${esc(t.name)}`} ${ans ? "· answering" : "›"}</div>`; }).join("");
+  return `<div class="ask">${dp ? `<button class="chipd" data-act="deeper">↳ Go deeper: send_charge</button>` : ""}<div class="askrow"><textarea id="askIn" rows="1" placeholder="${esc(ph)}" data-sug="${esc(sug)}"></textarea><span class="ret" data-act="askSend" title="Send (Enter)">↵</span></div>${lines}</div>`;
+}
+function tripStageHTML(tv) {
+  const { t, e } = tv, st = t.steps[e.step], cd = codeOf(t), multi = t.steps.length > 1, lastStep = e.step === t.steps.length - 1, bl = backLabel(t);
+  const d = t.kind === "d", pending = d ? t.state === "answering" : !!st.pending;
+  const head = `<div class="sh"><span class="tripmk">${d ? "↳" : "?"}</span><span class="nm">side trip from ${fromLabel(t)}</span>${d ? `<span style="color:var(--dim)">· ${t.name}${multi ? ` · ${e.step + 1} of ${t.steps.length}` : ""}</span>` : ""}<span class="loc" data-act="goCode" title="Go to Code">${base(cd.file)}:${cd.s}</span><span class="sp"></span><button class="ib" data-act="goCode" title="Go to Code">${ic("link-external")}</button><button class="ib" data-act="fold" title="Fold (.)">${ic("chevron-down")}</button></div>`;
+  if (S.folded) return `<div class="mini"><span class="tripmk">${d ? "↳" : "?"}</span> <b>side trip from ${fromLabel(t)}</b><span class="ttlm">${st.title ? "· " + esc(st.title) : ""}</span><span class="place"></span><button class="ib" data-act="tripBack" title="${bl}">${ic("chevron-left")}</button><button class="ib" data-act="fold" title="Unfold">${ic("chevron-up")}</button></div>`;
+  const f = FILES[cd.file];
+  const code = (f ? Array.from({ length: cd.e - cd.s + 1 }, (_, k) => cd.s + k) : []).map((L, idx) => {
+    const lit = !pending && st.lit && L >= st.lit[0] && L <= st.lit[1], cls = lit ? "lit" : (!pending && st.lit) ? "dim" : "";
+    return `<div class="ln ${cls} ${d && st.intro && !pending && idx === 0 ? "mark1" : ""}"><span class="n">${L}</span><span class="q"></span><span class="b"></span><span class="t">${hl(f[L - 1])}</span></div>`;
+  }).join("");
+  let tx;
+  if (pending) tx = `${!d && st.q ? `<div class="qq">“${esc(st.q)}”</div>` : ""}<div class="bars"><i style="width:92%"></i><i style="width:100%"></i><i style="width:58%"></i></div><div class="mrk" style="margin-top:14px">${d ? "The agent is writing this stop. You can read the code meanwhile." : "The agent is answering. You can keep reading: nothing waits for it."}</div>`;
+  else tx = `${st.q ? `<div class="qq">“${esc(st.q)}”</div>` : ""}${st.intro ? `<p class="lead">${md(st.text)}</p>` : `<div class="ttl">${esc(st.title)}</div><p>${md(st.text)}</p>`}`;
+  const nav = multi ? `<button class="btn sec" data-act="tripPrev" ${e.step === 0 ? "disabled" : ""}>‹</button><button class="btn sec" data-act="tripNext" ${lastStep && !d ? "disabled" : ""}>${lastStep && d ? bl + " ›" : "›"}</button>` : "";
+  const foot = `<div class="foot">${!d ? `<button class="btn sec" data-act="keep" title="Save this answer as a doc">＋ Keep</button>` : ""}${nav}<span style="flex:1"></span><button class="btn" data-act="tripBack">‹ ${bl}</button></div>`;
+  return `${head}<div class="sbody"><div class="codewrap"><div class="codepane" id="codepane">${code}</div><button class="more" id="more" data-act="more"></button></div>
+    <div class="textpane" ${S.textW ? `style="width:${S.textW}px"` : ""}><div class="tgrip" id="tgrip"></div><div class="tx ${S.fadeNext ? "fade" : ""}">${tx}</div>${askHTML(d ? { trip: t.id, stop: 0, step: e.step } : null, d ? null : t)}${foot}</div></div>`;
+}
 
 /* ---------- fake agent ---------- */
 let clock = null, silentT = null;
@@ -394,14 +506,15 @@ function agentLine(kind) {
 
 /* ---------- highlight ---------- */
 const KW = new Set("def class return if not raise try except for in from import as None True False pass and or else elif with".split(" "));
-function hl(line, link) {
+function hl(line, link, deep) {
   const re = /("""[\s\S]*?"""|f?"[^"]*"|f?'[^']*'|#.*|[A-Za-z_]\w*|\s+|.)/g; let m, out = "", after = false;
   while ((m = re.exec(line))) {
     const t = m[0], e = esc(t);
     if (/^f?["']/.test(t)) out += `<span class="str">${e}</span>`;
     else if (t[0] === "#") out += `<span class="com">${e}</span>`;
     else if (/^[A-Za-z_]/.test(t)) {
-      if (link && t === link.name) out += `<span class="call" data-act="jump" data-i="${link.i}" title="Stop ${link.i + 1}">${e}</span>`;
+      if (deep && t === deep.name) out += `<span class="deepc" data-act="deeper" title="Not on this tour. Click to go deeper.">${e}</span>`;
+      else if (link && t === link.name) out += `<span class="call" data-act="jump" data-i="${link.i}" title="Stop ${link.i + 1}">${e}</span>`;
       else if (KW.has(t)) out += `<span class="kw">${e}</span>`;
       else if (after) out += `<span class="fn">${e}</span>`;
       else out += e;
@@ -447,28 +560,42 @@ function renderMainPanel() {
     + mainRow("inventory.py::check_stock", "check_stock", "function", 2, "", "") + mainRow("inventory.py::reserve_stock", "reserve_stock", "function", 2, "", "") + mainRow("inventory.py::release_stock", "release_stock", "function", 2, "", "")
     + mainRow("orders.py", "orders.py", "file", 0, "1 class · 2 functions", "chevron-right") + mainRow("payments.py", "payments.py", "file", 0, "2 functions", "chevron-right");
 }
+function tripRow(x, s) {
+  const cur = CUR.tstack.some(e => e.id === x.id), ans = x.state === "answering";
+  return `<div class="row srow trow2 ${cur ? "cur" : ""} ${unread(x) ? "ur" : ""}" data-act="openTrip" data-t="${x.id}" style="padding-left:${6 + s.level * 12 + 66}px"><span class="mk ${ans ? "pulse" : ""}" style="width:14px">${x.kind === "q" ? "?" : "↳"}</span><span class="lab">${esc(x.kind === "q" ? x.steps[0].q : x.name)}${ans ? " · answering" : ""}</span></div>`;
+}
 function routeHTML() {
   const cs = curStop(); let h = "";
   STOPS.forEach((s, i) => {
     const m = mark(i), cls = [here(i) ? "here" : "", S.seen.has(i) ? "seen" : "", !isWritten(i) ? "nw" : "", S.rowFocus === i && S.ctx === "tour" && document.activeElement === $("#pTours") ? "fo" : ""].join(" ");
     h += `<div class="row ${cls}" data-act="jump" data-i="${i}" data-hl="${i}" style="padding-left:${6 + s.level * 12}px"><span class="mk">${m}</span><span class="num">${i + 1}</span><span class="ic">${kindIc(s.kind)}</span><span class="label">${s.name}</span><span class="desc">${rword(i)}</span><span class="go ib" data-act="goCode" data-i="${i}" title="Go to Code">${ic("link-external")}</span></div>`;
-    if (here(i) && nSteps(i) > 1) for (let j = 0; j < nSteps(i); j++) h += `<div class="row srow ${S.place.step === j ? "cur" : ""}" data-act="jump" data-i="${i}" data-j="${j}" style="padding-left:${6 + s.level * 12 + 54}px"><span class="mk" style="width:14px">${S.place.step === j ? "▸" : ""}</span><span class="lab">${esc(stepTitle(i, j))}</span></div>`;
+    if (here(i)) {
+      const tr = j => CUR.trips.filter(x => x.host.trip == null && x.host.stop === i && x.host.step === j).map(x => tripRow(x, s)).join("");
+      if (nSteps(i) > 1) for (let j = 0; j < nSteps(i); j++) h += `<div class="row srow ${S.place.step === j && !CUR.tstack.length ? "cur" : ""}" data-act="jump" data-i="${i}" data-j="${j}" style="padding-left:${6 + s.level * 12 + 54}px"><span class="mk" style="width:14px">${S.place.step === j ? "▸" : ""}</span><span class="lab">${esc(stepTitle(i, j))}</span></div>` + tr(j);
+      else h += tr(0);
+    }
   });
   const line = agentLine("foot");
   const foot = line ? `<div class="tfoot"><span>${line}</span>${S.agent === "writing" ? `<button class="stopb" data-act="stopBtn">${ic("debug-stop")} Stop</button>` : ""}</div>` : S.changed || (CUR.id !== 1 && recChanged(CUR)) ? `<div class="tfoot"><span>1 stop changed since this was written</span></div>` : "";
   return `<div class="rhead"><span class="back" data-act="showList" title="Back to the list; the tour stays open">${ic("chevron-left")}Tours</span>${ic("play")}<span class="nm">${esc(ROOT)}</span><span class="n">${cs != null ? cs + 1 : S.place.at === "end" ? N : 0} of ${N}</span><span class="ib" data-act="closeTour" title="Close Tour">${ic("close")}</span></div><div class="tree" id="routeList">${h}</div>${foot}`;
 }
+function orderedTours() { const out = []; TOURS.filter(r => !r.parentTour || !TOURS.includes(TOURS.find(x => x.id === r.parentTour))).forEach(r => { out.push(r); TOURS.filter(c => c.parentTour === r.id).forEach(c => out.push(c)); }); return out; }
+function listL2(r, q) {
+  if (r.parentTour) return `${r.n} stops · from stop 6 of ${esc(TOURS.find(x => x.id === r.parentTour).root)}`;
+  const qn = (r.trips || []).filter(x => x.kind === "q").length;
+  return `${r.n} stop${r.n > 1 ? "s" : ""}${qn ? ` · ${qn} question${qn > 1 ? "s" : ""}` : ""} · ${r.started}${q}`;
+}
 function listHTML() {
   const key = selKey(), all = vis(), on = key ? all.filter(r => matchTour(r, key)) : [];
   if (S.view === "onSelection" && !key) S.view = "all";
   const shown = S.view === "all" ? all : on; let k = 0, rows = "";
-  TOURS.forEach(r => {
+  orderedTours().forEach(r => {
     if (r === S.pend) { rows += `<div class="trow del">Deleted the tour of ${esc(r.root)}. <a data-act="undoDel">Undo</a></div>`; return; }
     if (r.deleted || !shown.includes(r)) return;
     const m = S.view === "onSelection" ? matchTour(r, key) : null, q = r.query ? ` · “${esc(r.query)}”` : "";
-    const l2 = m ? `${m.text}${q}` : `${r.n} stop${r.n > 1 ? "s" : ""} · ${r.started}${q}`, st = recState(r), isOpen = S.tourOpen && CUR === r;
+    const l2 = m ? `${m.text}${q}` : listL2(r, q), st = recState(r), isOpen = S.tourOpen && CUR === r;
     const tip = `Tour of ${r.desc}. ${r.n} stops, about ${Math.max(1, Math.ceil(r.stops.reduce((a, _, i) => a + (r.id === 1 ? nStepsOf(r, i) : 1), 0) * 20 / 60))} min. Started ${r.started}, for the code at ${r.commit}.${r.opened && r.place.at === "step" ? ` You are on stop ${r.place.stop + 1}.` : ""}`;
-    rows += `<div class="trow ${isOpen ? "open" : ""} ${k === S.listFocus && document.activeElement === $("#pTours") ? "fo" : ""}" data-act="openT" data-t="${r.id}" data-at="${m && m.open != null ? m.open : ""}" title="${esc(tip)}"><div class="l1">${kindIc(r.stops[0].kind)}<span class="nm">${esc(r.root)}</span><span class="st ${/^(writing|stopping)/.test(st) ? "live" : ""}">${st}</span></div><div class="l2">${l2}</div><div class="acts"><span class="ib" data-act="${live(r) ? "stopT" : "delT"}" data-t="${r.id}" title="${live(r) ? "Stop" : "Delete"}">${ic(live(r) ? "debug-stop" : "trash")}</span></div></div>`; k++;
+    rows += `<div class="trow ${r.parentTour ? "nest" : ""} ${isOpen ? "open" : ""} ${k === S.listFocus && document.activeElement === $("#pTours") ? "fo" : ""}" data-act="openT" data-t="${r.id}" data-at="${m && m.open != null ? m.open : ""}" title="${esc(tip)}"><div class="l1">${kindIc(r.stops[0].kind)}<span class="nm">${esc(r.root)}</span><span class="st ${/^(writing|stopping)/.test(st) ? "live" : ""}">${st}</span></div><div class="l2">${l2}</div><div class="acts"><span class="ib" data-act="${live(r) ? "stopT" : "delT"}" data-t="${r.id}" title="${live(r) ? "Stop" : "Delete"}">${ic(live(r) ? "debug-stop" : "trash")}</span></div></div>`; k++;
   });
   let msg = "";
   if (!all.length && !S.pend) msg = `<div class="tmsg">No tours yet. A tour is your agent explaining a piece of the code, step by step.<br><button class="btn" data-act="ask">${key ? `Copy a Request for ${esc(keyName(key))}` : "Copy a Request"}</button></div>`;
@@ -540,14 +667,21 @@ function renderBar() {
 
 /* ---------- map ---------- */
 const CW = 300, CH = 80, GX = 380, GY = 100;
-const wd = () => ({ w: Math.max(...STOPS.map(s => s.col)) * GX + CW, h: Math.max(...STOPS.map(s => s.row)) * GY + CH });
+const dTrips = () => (CUR.trips || []).filter(t => t.kind === "d");
+const wd = () => ({ w: Math.max(...STOPS.map(s => s.col), ...dTrips().map(t => STOPS[t.host.stop].col + 1)) * GX + CW, h: Math.max(...STOPS.map(s => s.row)) * GY + CH });
 const pos = i => ({ x: STOPS[i].col * GX, y: STOPS[i].row * GY });
+function outHTML(i) { const s = STOPS[i]; let out = s.out || 0; if (CUR.id === 1 && i === 5) { if (dTaken()) out = 0; else return `<span class="tn" data-act="deeper" title="Not on this tour. Click to go deeper.">+1</span>`; } return out ? `<span title="${out} call is not on this tour">+${out}</span>` : ""; }
+const qHTML = i => { const n = (CUR.trips || []).filter(t => t.kind === "q" && t.host.trip == null && t.host.stop === i).length; return n ? `<span class="tn" title="${n} question${n > 1 ? "s" : ""} asked here">? ${n}</span>` : ""; };
+function tripCardHTML(t) {
+  const h = pos(t.host.stop), cur = tripNow() && tripNow().t.id === t.id;
+  return `<div class="tc trip ${cur ? "cur" : ""} ${t.state === "answering" ? "nw" : ""}" data-act="openTrip" data-t="${t.id}" style="left:${h.x + GX}px;top:${h.y}px"><div class="hd"><span class="tmark">↳</span>${kindIc("function")}<span class="nm">${t.name}</span></div><div class="meta"><span>${base(t.file)}:${t.s}</span><span class="r">side trip</span></div><div class="ft"><span>${t.state === "ready" ? `${t.steps.length} steps` : ""}</span><span class="r">${t.state === "answering" ? "writing…" : unread(t) ? "ready" : ""}</span></div></div>`;
+}
 function cardHTML(i) {
   const s = STOPS[i], p = pos(i), m = mark(i), wr = rword(i, true);
   const bcls = here(i) ? "here" : S.seen.has(i) ? "seen" : !isWritten(i) ? "nw" : "";
   const bt = m === "✓" ? `✓${i + 1}` : m === "●" ? `●${i + 1}` : m === "◌" ? `<span class="${S.writing === i && S.agent === "writing" ? "spin" : ""}">◌</span>${i + 1}` : `${i + 1}`;
   const meta = (i === 0 || !s.via) ? `<span>${base(s.file)}${CUR.id === 1 ? ":" + s.s : ""}</span>` : `<span>↳ line ${s.via}</span><span class="r">${base(s.file)}</span>`;
-  const left = [isWritten(i) && nSteps(i) > 1 ? `${nSteps(i)} steps` : "", s.docs ? "1 doc" : "", s.out ? `<span title="${s.out} call is not on this tour">+${s.out}</span>` : ""].filter(Boolean).join("&nbsp;&nbsp;");
+  const left = [isWritten(i) && nSteps(i) > 1 ? `${nSteps(i)} steps` : "", s.docs ? "1 doc" : "", outHTML(i), qHTML(i), (CUR.id === 1 && i === 5) ? `<span class="tn" data-act="openT" data-t="6" title="A tour branched from here: click to open it">▶ 1</span>` : ""].filter(Boolean).join("&nbsp;&nbsp;");
   return `<div class="tc kind-${s.kind} ${here(i) ? "here" : ""} ${!isWritten(i) ? "nw" : ""} ${S.hl === i ? "hl" : ""}" data-act="jump" data-i="${i}" data-card="${i}" style="left:${p.x}px;top:${p.y}px">
     <div class="hd"><span class="badge ${bcls}">${bt}</span>${kindIc(s.kind)}<span class="nm">${s.name}</span><span class="ib" data-act="goCode" data-i="${i}" title="Go to Code">${ic("link-external")}</span></div>
     <div class="meta">${meta}</div><div class="ft"><span>${left}</span><span class="r ${wr.startsWith("fallback") ? "warn" : ""}">${wr}</span></div></div>`;
@@ -562,8 +696,9 @@ function renderMap() {
   const cs = curStop(), path = new Set(cs != null ? chain(cs).slice(1) : []);
   let e = ""; STOPS.forEach((s, i) => { if (s.parent == null) return; const a = pos(s.parent), b = pos(i), x1 = a.x + CW, y1 = a.y + 40, x2 = b.x, y2 = b.y + 40, mx = x1 + 40;
     e += `<path class="edge ${path.has(i) ? "heavy" : ""}" d="M${x1} ${y1} H${mx} V${y2} H${x2}"/>`; });
+  dTrips().forEach(t => { const a = pos(t.host.stop); e += `<path class="edge trip" d="M${a.x + CW} ${a.y + 40} H${a.x + GX}"/>`; });
   edges.innerHTML = e; edges.setAttribute("width", wd().w); edges.setAttribute("height", wd().h);
-  cards.innerHTML = STOPS.map((_, i) => cardHTML(i)).join("");
+  cards.innerHTML = STOPS.map((_, i) => cardHTML(i)).join("") + dTrips().map(tripCardHTML).join("");
   renderMini();
 }
 function renderMini() {
@@ -582,9 +717,10 @@ function cameraFit(anim) {
   const k = Math.min(1, (r.width - 64) / ws.w, (r.height - 64) / ws.h);
   S.cam[S.ctx] = { k, x: (r.width - ws.w * k) / 2, y: (r.height - ws.h * k) / 2 }; applyCam(anim);
 }
-function cameraEnsure(i, force) {
+function cameraEnsure(i, force) { cameraEnsureAt(typeof i === "number" ? pos(i) : i, force); }
+function cameraEnsureAt(p, force) {
   if (S.ctx !== "tour") return; const c = S.cam.tour, r = vp(); if (!c) return cameraFit(false);
-  const p = pos(i), L = c.x + p.x * c.k, T = c.y + p.y * c.k, R = L + CW * c.k, B = T + CH * c.k, M = 24;
+  const L = c.x + p.x * c.k, T = c.y + p.y * c.k, R = L + CW * c.k, B = T + CH * c.k, M = 24;
   let dx = 0, dy = 0;
   if (L < M) dx = M - L; else if (R > r.width - M) dx = r.width - M - R;
   if (T < M) dy = M - T; else if (B > r.height - M) dy = r.height - M - B;
@@ -602,7 +738,7 @@ function zoom(f, ox, oy) { const c = S.cam[S.ctx], r = vp(); if (!c) return; ox 
 
 /* ---------- stage ---------- */
 let lastKey = "", lastStop = -1, lastStep = -1;
-function stageH() { const cg = $("#cg").getBoundingClientRect(); const def = S.narrow ? 345 : 215; const max = Math.max(cg.height * .45, S.narrow ? 360 : 0), min = 30 + 5 * 19 + 14; return Math.max(min, Math.min(max, S.userH ?? def)); }
+function stageH() { const cg = $("#cg").getBoundingClientRect(); const def = S.narrow ? 385 : 250; const max = Math.max(cg.height * .45, S.narrow ? 360 : 0), min = 30 + 5 * 19 + 14; return Math.max(min, Math.min(max, S.userH ?? def)); }
 function foot(extra) {
   const p = S.place, cs = p.at === "step" ? p.stop : -1, last = p.at === "step" && p.stop === N - 1 && p.step === nSteps(p.stop) - 1;
   const segs = STOPS.map((s, i) => { const c = (S.seen.has(i) || here(i)) ? "f" : !isWritten(i) ? "n" + (S.writing === i ? " w" : "") : ""; return `<span class="seg ${c}" data-act="jump" data-i="${i}" title="${i + 1} ${s.name}"><i></i></span>`; }).join("");
@@ -611,6 +747,7 @@ function foot(extra) {
   return `<div class="foot"><div class="segs">${segs}</div><button class="btn sec" data-act="prev" ${p.at === "cover" ? "disabled" : ""}>‹ Prev</button>${nextB}</div>`;
 }
 function stageHTML() {
+  const tv = tripNow(); if (tv) return tripStageHTML(tv);
   const p = S.place;
   if (S.folded) {
     if (p.at !== "step") return `<div class="mini">${ic("play")} <b>Tour of ${ROOT}</b><span class="place">${p.at}</span><button class="ib" data-act="prev">${ic("chevron-left")}</button><button class="ib" data-act="next">${ic("chevron-right")}</button><button class="ib" data-act="fold" title="Unfold">${ic("chevron-up")}</button></div>`;
@@ -620,7 +757,7 @@ function stageHTML() {
   if (p.at === "cover") {
     const w = S.written.size; const sts = S.agent === "writing" ? `◌ the agent is writing stop ${(S.writing ?? 0) + 1} of ${N} …` : S.agent === "complete" ? `✓ all ${N} stops are written` : S.agent === "stopping" ? agentLine() : S.agent === "stopped" ? `stopped: ${w} of ${N} written` : agentLine("foot");
     return `<div class="sh"><span class="mk">${ic("play")}</span><span class="nm">Tour of ${ROOT}</span><span class="sp"></span><button class="ib" data-act="fold" title="Fold">${ic("chevron-down")}</button></div>
-      <div class="cover">${CUR.query ? `<div class="q">“${esc(CUR.query)}”</div>` : `<div class="d"> </div>`}<div>${N} stops · about ${Math.max(1, Math.ceil(TOTAL_STEPS * 20 / 60))} min · ${esc(CUR.desc)}</div><div class="d">${esc(STOPS[0].file)} · written for the code as it is at ${CUR.commit}</div>${recChanged(CUR) ? `<div style="color:var(--warn)">${ic("warning")} The code changed after this was written.</div>` : ""}
+      <div class="cover">${CUR.query ? `<div class="q">“${esc(CUR.query)}”</div>` : `<div class="d"> </div>`}<div>${N} stops · about ${Math.max(1, Math.ceil(TOTAL_STEPS * 20 / 60))} min · ${esc(CUR.desc)}</div><div class="d">${esc(STOPS[0].file)} · written for the code as it is at ${CUR.commit}</div>${recChanged(CUR) ? `<div style="color:var(--warn)">${ic("warning")} The code changed after this was written.</div>` : ""}${CUR.parentTour ? `<div><span class="blink" data-act="openT" data-t="${CUR.parentTour}">‹ Back to the tour of ${esc(TOURS.find(x => x.id === CUR.parentTour).root)}</span></div>` : ""}
       <div class="act"><span class="d">${sts}</span><span class="sp"></span><button class="btn" data-act="next">Start ›</button></div></div>`;
   }
   if (p.at === "end") {
@@ -637,10 +774,12 @@ function stageHTML() {
   // code
   const mode = !wr ? "plain" : s.mode === "contextual" ? "dim" : !nb ? "lit" : p.step === 0 ? "intro" : "block";
   const links = {}; STOPS.forEach((c, k) => { if (c.parent === i) links[c.via] = { name: c.name, i: k }; });
+  const qs = wr ? stopTrips(i, "q").filter(x => x.host.step === p.step && x.askLines) : [];
+  const gut = L => { const q = qs.find(x => L >= x.askLines[0] && L <= x.askLines[1]); return q ? `<span class="q" data-act="openTrip" data-t="${q.id}" title="${esc(q.steps[0].q)}">?</span>` : '<span class="q"></span>'; };
   const code = lines(i).map(([L, t], idx) => {
     t = shownLine(i, L, t); const inB = blk && L >= blk.s && L <= blk.e;
     const cls = mode === "lit" || inB ? "lit" : mode === "dim" || mode === "block" ? "dim" : "";
-    return `<div class="ln ${cls} ${mode === "intro" && idx === 0 ? "mark1" : ""} ${CUR.id === 1 && i === 2 && CUR.changed && L === 22 ? "edited" : ""}" data-L="${L}"><span class="n">${L}</span><span class="b"></span><span class="t">${hl(t, links[L])}</span></div>`;
+    return `<div class="ln ${cls} ${mode === "intro" && idx === 0 ? "mark1" : ""} ${CUR.id === 1 && i === 2 && CUR.changed && L === 22 ? "edited" : ""}" data-L="${L}"><span class="n">${L}</span>${gut(L)}<span class="b"></span><span class="t">${hl(t, links[L], cls === "lit" && deepOn(i) && L === 11 ? { name: "send_charge" } : null)}</span></div>`;
   }).join("") || '<div class="ln"><span class="t" style="padding-left:20px;color:var(--dim)">(the code of this stop is not in the mockup)</span></div>';
   // text
   let tx;
@@ -658,18 +797,28 @@ function stageHTML() {
     tx += marks;
   }
   return `${head}<div class="sbody"><div class="codewrap"><div class="codepane ${isChanged(i) ? "chg" : ""}" id="codepane">${code}</div><button class="more" id="more" data-act="more"></button></div>
-    <div class="textpane" ${S.textW ? `style="width:${S.textW}px"` : ""}><div class="tgrip" id="tgrip"></div><div class="tx ${S.fadeNext ? "fade" : ""}">${tx}</div>${foot()}</div></div>`;
+    <div class="textpane" ${S.textW ? `style="width:${S.textW}px"` : ""}><div class="tgrip" id="tgrip"></div><div class="tx ${S.fadeNext ? "fade" : ""}">${tx}</div>${wr ? askHTML({ trip: null, stop: i, step: p.step }, null) : ""}${foot()}</div></div>`;
 }
 function renderStage() {
-  const stage = $("#stage"), cg = $("#cg"), key = JSON.stringify(S.place) + (curStop() != null ? isWritten(curStop()) : "") + S.changed;
+  const stage = $("#stage"), cg = $("#cg"), key = JSON.stringify(S.place) + (curStop() != null ? isWritten(curStop()) : "") + S.changed + JSON.stringify(CUR.tstack);
   const old = $("#codepane"), keepTop = old ? old.scrollTop : 0;
-  S.fadeNext = key !== lastKey && lastKey !== "";
+  const ae = document.activeElement; if (ae && ae.id === "askIn") { S.askText = ae.value; S.askFocus = true; } else S.askFocus = false;
+  S.fadeNext = key !== lastKey && lastKey !== ""; if (S.fadeNext) S.askText = "";
   const showStage = S.ctx === "tour" && S.pre == null;
   stage.style.display = showStage ? "" : "none";
   stage.style.height = (S.folded ? 30 : stageH()) + "px"; $("#ssash").style.display = S.folded ? "none" : "";
-  $("#stageIn").innerHTML = stageHTML();
+  $("#stageIn").innerHTML = stageHTML(); stage.classList.toggle("trip", !!tripNow());
+  const ai = $("#askIn"); if (ai) {
+    ai.value = S.askText || ""; const fit = () => { ai.style.height = "18px"; ai.style.height = Math.min(54, ai.scrollHeight) + "px"; }; fit();
+    ai.addEventListener("input", () => { S.askText = ai.value; fit(); });
+    ai.addEventListener("keydown", ev => { ev.stopPropagation(); if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); askSend(ai.value); } else if (ev.key === "Escape") ai.blur(); else if (ev.key === "Tab" && !ai.value && ai.dataset.sug) { ev.preventDefault(); ai.value = ai.dataset.sug; S.askText = ai.value; fit(); } });
+    if (S.askFocus) { ai.focus(); ai.setSelectionRange(ai.value.length, ai.value.length); }
+  }
   lastKey = key;
-  const cp = $("#codepane"); if (cp) {
+  const cp = $("#codepane"); if (cp && tripNow()) {
+    const fl = $(".ln.lit", cp); cp.scrollTop = fl ? Math.max(0, fl.offsetTop - 7 - 2 * 19) : 0; lastStop = -1; cp.addEventListener("scroll", moreChip); moreChip();
+    const tg = $("#tgrip"); if (tg) tg.addEventListener("mousedown", e => dragText(e));
+  } else if (cp) {
     const p = S.place, i = p.stop; let top = 0;
     if (i === lastStop) top = keepTop;
     const s = STOPS[i], blk = s.blocks.length && p.step > 0 ? s.blocks[p.step - 1] : null;
@@ -729,6 +878,9 @@ document.addEventListener("click", e => {
     case "mini": S.minimap = !S.minimap; render(); break;
     case "again": S.place = { at: "cover" }; S.seen = new Set(); S.back = []; render(); cameraFit(true); break;
     case "more": { const cp = $("#codepane"); cp.scrollTop += cp.clientHeight - 20; break; }
+    case "openTrip": openTrip(+el.dataset.t); break; case "tripBack": tripBack(); break; case "tripPrev": tripMove(-1); break; case "tripNext": tripMove(1); break;
+    case "deeper": goDeeper(); break; case "keep": { const tv = tripNow(); if (tv) tip(`Saved as a doc on ${STOPS[mainHost(tv.t).stop].name}`); break; }
+    case "askSend": askSend(($("#askIn") || {}).value); break;
     case "openModal": renderModal(); $("#modal").classList.add("on"); break;
     case "openTourN": $("#modal").classList.remove("on"); openTour(T1); break;
     case "openT": { $("#modal").classList.remove("on"); const r = TOURS.find(x => x.id === +el.dataset.t), at = el.dataset.at; if (S.tourOpen && CUR === r && !at) { S.showList = false; S.pre = null; S.ctx = "tour"; render(); applyCam(); } else openTour(r, at ? +at : null); break; }
@@ -768,7 +920,9 @@ $("#pTours").addEventListener("keydown", e => {
 });
 $("#pTours").addEventListener("blur", () => $$("#pTours .fo").forEach(r => r.classList.remove("fo")));
 document.addEventListener("keydown", e => {
-  if (S.ctx !== "tour" || S.pre || e.target.closest("#pTours") || e.target.closest("select")) return;
+  if (S.ctx !== "tour" || S.pre || e.target.closest("#pTours") || e.target.closest("select") || e.target.tagName === "TEXTAREA") return;
+  const tv0 = tripNow();
+  if (tv0) { const k0 = e.key; let u = true; if (k0 === "Escape" || (k0 === "ArrowLeft" && e.altKey)) tripBack(); else if (k0 === "ArrowRight" || k0 === " ") tripMove(1); else if (k0 === "ArrowLeft") tripMove(-1); else if (k0 === "/") { const a = $("#askIn"); if (a) { S.askFocus = true; a.focus(); } } else if (k0 === ".") { S.folded = !S.folded; render(); } else u = false; if (u) e.preventDefault(); return; }
   const k = e.key, p = S.place; let used = true;
   if (k === "ArrowRight" || k === " ") { p.at === "end" ? 0 : next(); }
   else if (k === "ArrowLeft" && e.altKey) backBtn(); else if (k === "ArrowLeft") prev();
@@ -778,13 +932,14 @@ document.addEventListener("keydown", e => {
   else if (k === "Enter") { if (p.at === "cover") next(); else if (p.at === "end") exitTour(); else used = false; }
   else if (k === "Escape") { if (S.folded) { S.folded = false; render(); } else exitTour(); }
   else if (k === ".") { S.folded = !S.folded; render(); if (curStop() != null) cameraEnsure(curStop()); }
+  else if (k === "/") { const a = $("#askIn"); if (a) { S.askFocus = true; a.focus(); } else used = false; }
   else used = false;
   if (used) e.preventDefault();
 });
 
 /* ---------- demo strip ---------- */
 function syncStrip() { $("#bSilent").classList.toggle("on", T1.silent); $("#bChanged").classList.toggle("on", T1.changed); $("#bWide").classList.toggle("on", !document.body.classList.contains("narrowW")); $("#bNarrow").classList.toggle("on", document.body.classList.contains("narrowW")); $("#bRm").textContent = S.rm ? "on" : "off"; $("#bRm").classList.toggle("on", S.rm); }
-function restart() { setCur(T1); S.showList = false; Object.assign(S, fresh()); S.folded = false; clockSet(); render(); S.cam.tour = null; requestAnimationFrame(() => cameraFit(false)); syncStrip(); }
+function restart() { setCur(T1); T1.trips = [mkQ1()]; T1.tstack = []; S.showList = false; Object.assign(S, fresh()); S.folded = false; clockSet(); render(); S.cam.tour = null; requestAnimationFrame(() => cameraFit(false)); syncStrip(); }
 $("#strip").addEventListener("click", e => {
   const b = e.target.closest("[data-s]"); if (!b) return; const a = b.dataset.s;
   if (a === "theme") { S.light = !S.light; document.body.classList.toggle("light", S.light); }

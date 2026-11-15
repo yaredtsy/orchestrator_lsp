@@ -18,7 +18,8 @@ tours
 ├── 04-route-and-map.md      the route panel in the sidebar, the tour on the canvas, the bar, the status bar
 ├── 05-states.md             writing · waiting · stopping · stopped · stale · fallback · lost agent · keys · what the UI needs from the file
 ├── 06-mockup-brief.md       for whoever builds mockup.html: the fixture (real Minicart code, all 20 steps), the screens, the fake clock
-└── 07-tour-list.md          the TOURS section: every tour, the tours on the selected node, opening one at its root, asking, deleting
+├── 07-tour-list.md          the TOURS section: every tour, the tours on the selected node, opening one at its root, asking, deleting
+└── 08-interactive.md        a first design of the interactive tour: ask, go deeper, come back, find it again. With its mockup fixture
 ```
 
 ## 1. Do the phase documents fit?
@@ -130,7 +131,7 @@ What to notice:
 
 ## 6. Where the interactive tour will plug in
 
-Not designed yet. Each phase 3 verb already has one obvious home, so the basic layout does not have to move:
+A first design is in [`08-interactive.md`](08-interactive.md). Each phase 3 verb already has one obvious home, so the basic layout does not have to move:
 
 | Phase 3 | Its home in this layout | Already here in basic as |
 |---|---|---|
